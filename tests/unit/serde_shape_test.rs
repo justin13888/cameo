@@ -98,7 +98,7 @@ fn movie_details_shape_is_pinned() {
         .with_runtime(139)
         .with_budget(63_000_000)
         .with_revenue(100_853_753)
-        .with_status(MovieStatus::Released)
+        .with_status(MovieStatus::Other("Completed".to_string()))
         .with_homepage("https://example.com/fightclub")
         .with_imdb_id("tt0137523")
         .with_production_companies(vec![

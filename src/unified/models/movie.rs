@@ -57,6 +57,8 @@ impl MovieStatus {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::MovieStatus;
 
     #[cfg(feature = "tmdb")]
@@ -98,14 +100,25 @@ mod tests {
         );
     }
 
+    // The SQLite cache persists this form: changing it needs a
+    // `CACHE_SCHEMA_VERSION` bump.
     #[test]
-    fn movie_status_round_trips_through_serde() {
-        for status in [
-            MovieStatus::Released,
-            MovieStatus::Other("Lost".to_string()),
+    fn movie_status_serialized_form_is_pinned() {
+        for (status, expected) in [
+            (MovieStatus::Rumored, json!("Rumored")),
+            (MovieStatus::Planned, json!("Planned")),
+            (MovieStatus::InProduction, json!("InProduction")),
+            (MovieStatus::PostProduction, json!("PostProduction")),
+            (MovieStatus::Released, json!("Released")),
+            (MovieStatus::Cancelled, json!("Cancelled")),
+            (
+                MovieStatus::Other("Lost".to_string()),
+                json!({ "Other": "Lost" }),
+            ),
         ] {
-            let json = serde_json::to_string(&status).expect("serializes");
-            let back: MovieStatus = serde_json::from_str(&json).expect("deserializes");
+            let actual = serde_json::to_value(&status).expect("serializes");
+            assert_eq!(actual, expected);
+            let back: MovieStatus = serde_json::from_value(expected).expect("deserializes");
             assert_eq!(back, status);
         }
     }
