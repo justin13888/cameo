@@ -107,8 +107,10 @@ pub(crate) fn series_status(name: &str) -> SeriesStatus {
 
 /// Map a TheTVDB movie status name (case-insensitive).
 ///
-/// TheTVDB's `"Completed"` (made, not yet released) has no unified variant and
-/// stays in [`MovieStatus::Other`].
+/// TheTVDB's `/movies/statuses` lists five names: `"Announced"`,
+/// `"Pre-Production"`, `"Filming / Post-Production"`, `"Completed"` and
+/// `"Released"`. `"Completed"` (made, not yet released) has no unified variant
+/// and stays in [`MovieStatus::Other`], as does any name added later.
 pub(crate) fn movie_status(name: &str) -> MovieStatus {
     match name.to_ascii_lowercase().as_str() {
         "announced" | "pre-production" => MovieStatus::Planned,
