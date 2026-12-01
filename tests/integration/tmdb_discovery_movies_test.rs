@@ -60,7 +60,7 @@ async fn trending_movies_deserializes_response() {
         .await;
 
     let page = client
-        .trending_movies(cameo::TimeWindow::Week)
+        .trending_movies(cameo::TimeWindow::Week, None)
         .await
         .unwrap();
 
@@ -71,38 +71,103 @@ async fn trending_movies_deserializes_response() {
     assert_eq!(page.results[0].title, "Fight Club");
 }
 
-/// Trending ignores the page argument, so a body claiming more pages still
-/// yields a single page, and a stream over it ends after one request.
+/// A stream over trending requests each page TMDB reports once, then ends.
 #[tokio::test]
-async fn trending_movies_is_a_single_page_and_its_stream_terminates() {
+async fn trending_movies_stream_walks_every_page() {
     let server = MockServer::start().await;
     let client = setup_tmdb_client(&server);
 
     Mock::given(method("GET"))
         .and(path("/3/trending/movie/day"))
-        .respond_with(EchoPage { total_pages: 1000 })
-        .expect(2)
+        .respond_with(EchoPage { total_pages: 3 })
+        .expect(3)
         .mount(&server)
         .await;
 
-    let page = client
-        .trending_movies(cameo::TimeWindow::Day)
-        .await
-        .unwrap();
-    assert!(!page.has_next);
-    assert_eq!(page.next, None);
-    assert_eq!(page.total_pages, 1);
-    assert_eq!(page.total_results, 20_000);
-
-    let stream = into_stream(move |_page| {
+    let stream = into_stream(move |page| {
         let client = client.clone();
-        async move { client.trending_movies(cameo::TimeWindow::Day).await }
+        async move {
+            client
+                .trending_movies(cameo::TimeWindow::Day, Some(page))
+                .await
+        }
     });
     let items: Vec<_> = tokio::time::timeout(STREAM_BOUND, stream.collect::<Vec<_>>())
         .await
         .expect("trending stream terminates");
-    assert_eq!(items.len(), 1);
-    assert_eq!(items[0].as_ref().unwrap().provider_id, "tmdb:1");
+    let ids: Vec<_> = items
+        .iter()
+        .map(|item| item.as_ref().unwrap().provider_id.to_string())
+        .collect();
+    assert_eq!(ids, ["tmdb:1", "tmdb:2", "tmdb:3"]);
+}
+
+/// A trending page past TMDB's limit is clamped to page 500, which is the
+/// last page whatever total TMDB reports.
+#[tokio::test]
+async fn trending_movies_page_500_is_the_last_page() {
+    let server = MockServer::start().await;
+    let client = setup_tmdb_client(&server);
+
+    Mock::given(method("GET"))
+        .and(path("/3/trending/movie/day"))
+        .and(query_param("page", "500"))
+        .respond_with(EchoPage { total_pages: 1000 })
+        .mount(&server)
+        .await;
+
+    let page = client
+        .trending_movies(cameo::TimeWindow::Day, Some(501))
+        .await
+        .unwrap();
+
+    assert_eq!(page.page, 500);
+    assert!(!page.has_next);
+    assert_eq!(page.next, None);
+    assert_eq!(page.total_pages, 500);
+    assert_eq!(page.total_results, 20_000);
+}
+
+/// A trending body without a page number falls back to the requested page.
+#[tokio::test]
+async fn trending_movies_page_falls_back_to_the_requested_page() {
+    let server = MockServer::start().await;
+    let client = setup_tmdb_client(&server);
+
+    Mock::given(method("GET"))
+        .and(path("/3/trending/movie/day"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "total_pages": 5 })))
+        .mount(&server)
+        .await;
+
+    let page = client
+        .trending_movies(cameo::TimeWindow::Day, Some(2))
+        .await
+        .unwrap();
+
+    assert_eq!(page.page, 2);
+    assert_eq!(page.next_page(), Some(3));
+}
+
+/// TMDB honours `page` on the movie trending list, though its spec omits it.
+#[cfg(feature = "live-tests")]
+#[tokio::test]
+async fn live_trending_movies_page_two_differs_from_page_one() {
+    let token = std::env::var("TMDB_API_TOKEN").expect("TMDB_API_TOKEN must be set for live tests");
+    let c = TmdbClient::new(TmdbConfig::new(token).with_language("en-US")).unwrap();
+    let first = c
+        .trending_movies(cameo::TimeWindow::Week, None)
+        .await
+        .unwrap();
+    let second = c
+        .trending_movies(cameo::TimeWindow::Week, Some(2))
+        .await
+        .unwrap();
+
+    assert!(first.has_next);
+    assert_eq!(second.page, 2);
+    assert!(!second.results.is_empty());
+    assert_ne!(first.results[0].provider_id, second.results[0].provider_id);
 }
 
 // ── Popular ───────────────────────────────────────────────────────────────────

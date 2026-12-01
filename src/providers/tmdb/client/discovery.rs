@@ -7,7 +7,7 @@ use crate::{
     generated::tmdb::{self, types},
     providers::tmdb::{
         builders::{DiscoverMoviesBuilder, DiscoverTvBuilder},
-        convert::{TmdbPaged, single_page},
+        convert::TmdbPaged,
         error::TmdbError,
     },
     unified::models::{UnifiedMovie, UnifiedTvShow},
@@ -18,12 +18,7 @@ impl TmdbClient {
 
     /// Get trending movies.
     ///
-    /// # Note
-    ///
-    /// TMDB trending endpoints are not paginated, so this method takes no
-    /// page argument and always returns the first (and only) page of
-    /// trending results: the page reports `has_next == false` and
-    /// `total_pages == 1`, whatever TMDB's body claims.
+    /// `page` is clamped as [`TmdbClient`'s pages](TmdbClient#pages) are.
     ///
     /// # Errors
     ///
@@ -32,6 +27,7 @@ impl TmdbClient {
     pub async fn trending_movies(
         &self,
         time_window: TimeWindow,
+        page: Option<u32>,
     ) -> Result<Page<UnifiedMovie>, TmdbError> {
         let tw = match time_window {
             TimeWindow::Day => types::TrendingMoviesTimeWindow::Day,
@@ -39,21 +35,17 @@ impl TmdbClient {
         };
         let params = tmdb::TrendingMoviesParams {
             language: self.language(),
+            page: Self::tmdb_page(page),
         };
         let body = self
             .execute(|| self.inner.trending_movies(tw.clone(), params.clone()))
             .await?;
-        Ok(single_page(body.into_page(None)?).map(Into::into))
+        Ok(body.into_page(Self::tmdb_page(page))?.map(Into::into))
     }
 
     /// Get trending TV shows.
     ///
-    /// # Note
-    ///
-    /// TMDB trending endpoints are not paginated, so this method takes no
-    /// page argument and always returns the first (and only) page of
-    /// trending results: the page reports `has_next == false` and
-    /// `total_pages == 1`, whatever TMDB's body claims.
+    /// `page` is clamped as [`TmdbClient`'s pages](TmdbClient#pages) are.
     ///
     /// # Errors
     ///
@@ -62,6 +54,7 @@ impl TmdbClient {
     pub async fn trending_tv_shows(
         &self,
         time_window: TimeWindow,
+        page: Option<u32>,
     ) -> Result<Page<UnifiedTvShow>, TmdbError> {
         let tw = match time_window {
             TimeWindow::Day => types::TrendingTvTimeWindow::Day,
@@ -69,11 +62,12 @@ impl TmdbClient {
         };
         let params = tmdb::TrendingTvParams {
             language: self.language(),
+            page: Self::tmdb_page(page),
         };
         let body = self
             .execute(|| self.inner.trending_tv(tw.clone(), params.clone()))
             .await?;
-        Ok(single_page(body.into_page(None)?).map(Into::into))
+        Ok(body.into_page(Self::tmdb_page(page))?.map(Into::into))
     }
 
     // ── Popular / Top Rated ──

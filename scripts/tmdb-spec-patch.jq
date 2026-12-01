@@ -208,6 +208,22 @@ def append_details_blocks:
   | append_block("TvSeriesDetailsResponse"; "content_ratings"; "TvSeriesContentRatingsResponse")
   | append_block("TvSeriesDetailsResponse"; "external_ids"; "TvSeriesExternalIdsResponse");
 
+# (12) Declare the `page` query parameter on the trending lists.
+#     The spec gives `/3/trending/{movie,tv}/{time_window}` only `time_window`
+#     and `language`, yet the responses are paginated and TMDB honours `page`.
+#     Declare it as the other list endpoints do, and only while upstream does
+#     not.
+def declare_trending_page:
+  def declare_page($path):
+    if .paths[$path].get != null
+       and (.paths[$path].get.parameters | any(.[]?; .name == "page" and .in == "query") | not)
+    then .paths[$path].get.parameters += [{
+           "name": "page", "in": "query",
+           "schema": {"type": "integer", "format": "int32", "default": 1}}]
+    else . end;
+  declare_page("/3/trending/movie/{time_window}")
+  | declare_page("/3/trending/tv/{time_window}");
+
 rename_id | fix_vote_average | fix_bool_defaults | strip_examples | strip_property_defaults
 | nullable_responses | name_schemas | fix_movie_recommendations | declare_security
-| watch_provider_country_map | append_details_blocks
+| watch_provider_country_map | append_details_blocks | declare_trending_page

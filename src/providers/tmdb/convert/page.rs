@@ -154,19 +154,6 @@ fn offset_page<T: TmdbListItem>(
     Ok(Page::offset(page, results, total_pages, total_results))
 }
 
-/// Mark `page` as the only page of its result set: no next page, and
-/// `total_pages` of `1`. `total_results` is kept as reported.
-///
-/// For endpoints that ignore the requested page (TMDB trending), where any
-/// `total_pages` TMDB reports could never be walked: requesting page 2 returns
-/// page 1 again.
-pub(crate) fn single_page<T>(mut page: Page<T>) -> Page<T> {
-    page.has_next = false;
-    page.next = None;
-    page.total_pages = 1;
-    page
-}
-
 /// A reported pagination `field` as a `u32`: `None` when TMDB omitted it, and
 /// [`TmdbError::PageOutOfRange`] when the value does not fit.
 fn page_field(field: &'static str, value: Option<i64>) -> Result<Option<u32>, TmdbError> {
@@ -245,20 +232,6 @@ mod tests {
             offset_page::<Item>(None, Some(499), None, Some(48_211), None).expect("page in range");
         assert_eq!(before.total_pages, MAX_PAGE);
         assert_eq!(before.next_page(), Some(500));
-    }
-
-    /// `single_page` leaves no next page whatever totals TMDB reported.
-    #[test]
-    fn single_page_reports_no_next_page() {
-        let page =
-            offset_page::<Item>(None, Some(1), None, Some(37), Some(740)).expect("page in range");
-        assert!(page.has_next);
-
-        let page = single_page(page);
-        assert!(!page.has_next);
-        assert_eq!(page.next, None);
-        assert_eq!(page.total_pages, 1);
-        assert_eq!(page.total_results, 740);
     }
 
     /// A page number or total that does not fit a `u32` is a typed error

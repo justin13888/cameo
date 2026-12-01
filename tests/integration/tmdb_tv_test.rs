@@ -140,7 +140,7 @@ async fn trending_tv_deserializes_response() {
         .await;
 
     let page = client
-        .trending_tv_shows(cameo::TimeWindow::Week)
+        .trending_tv_shows(cameo::TimeWindow::Week, None)
         .await
         .unwrap();
 
@@ -173,8 +173,31 @@ async fn live_tv_series_details_breaking_bad() {
 #[tokio::test]
 async fn live_trending_tv_returns_page() {
     let c = client();
-    let resp = c.trending_tv_shows(cameo::TimeWindow::Week).await.unwrap();
+    let resp = c
+        .trending_tv_shows(cameo::TimeWindow::Week, None)
+        .await
+        .unwrap();
     assert!(!resp.results.is_empty());
+}
+
+/// TMDB honours `page` on the TV trending list, though its spec omits it.
+#[cfg(feature = "live-tests")]
+#[tokio::test]
+async fn live_trending_tv_page_two_differs_from_page_one() {
+    let c = client();
+    let first = c
+        .trending_tv_shows(cameo::TimeWindow::Week, None)
+        .await
+        .unwrap();
+    let second = c
+        .trending_tv_shows(cameo::TimeWindow::Week, Some(2))
+        .await
+        .unwrap();
+
+    assert!(first.has_next);
+    assert_eq!(second.page, 2);
+    assert!(!second.results.is_empty());
+    assert_ne!(first.results[0].provider_id, second.results[0].provider_id);
 }
 
 #[cfg(feature = "live-tests")]
