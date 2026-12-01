@@ -205,6 +205,40 @@ async fn trait_movie_and_tv_credits_share_one_query() {
     assert_eq!(movie.crew[0].person_id, MediaId::anilist_staff(100));
 }
 
+/// The trait variants accept only their own kind (or an unclassified format);
+/// the native method accepts any.
+#[tokio::test]
+async fn trait_credits_check_the_kind() {
+    let id = MediaId::anilist(5114);
+    for (format, movie_ok, tv_ok) in [
+        (json!("MOVIE"), true, false),
+        (json!("TV"), false, true),
+        (json!("MUSIC"), true, true),
+        (json!(null), true, true),
+    ] {
+        let server = MockServer::start().await;
+        let mut body = credits_page(vec![], false, vec![], false);
+        body["data"]["Media"]["format"] = format.clone();
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(body))
+            .mount(&server)
+            .await;
+        let client = client(&server);
+        let movie = CreditsProvider::movie_credits(&client, &id).await;
+        let tv = CreditsProvider::tv_show_credits(&client, &id).await;
+        for (result, ok) in [(movie, movie_ok), (tv, tv_ok)] {
+            match result {
+                Ok(_) => assert!(ok, "{format}"),
+                Err(e) => assert!(
+                    !ok && matches!(e, ProviderError::NotFound),
+                    "{format}: {e:?}"
+                ),
+            }
+        }
+        client.media_credits(5114).await.expect("either kind");
+    }
+}
+
 #[tokio::test]
 async fn trait_credits_rejects_a_tmdb_id() {
     let server = MockServer::start().await;

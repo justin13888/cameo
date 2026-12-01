@@ -199,9 +199,9 @@ pub(crate) struct MediaDetailResponse {
     pub media: Option<AniListMediaDetail>,
 }
 
-/// The id-only selection of a media entry, used by the external-id queries
-/// ([`MEDIA_EXTERNAL_IDS`](super::query::MEDIA_EXTERNAL_IDS) selects `idMal`,
-/// [`MEDIA_BY_MAL_ID`](super::query::MEDIA_BY_MAL_ID) selects `format`).
+/// The ids and format of a media entry, used by the external-id queries
+/// (only [`MEDIA_EXTERNAL_IDS`](super::query::MEDIA_EXTERNAL_IDS) selects
+/// `idMal`).
 #[derive(Debug, Deserialize)]
 pub(crate) struct AniListMediaIds {
     pub id: i32,
@@ -228,6 +228,9 @@ pub(crate) struct MediaRecommendationsResponse {
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct MediaRecommendationsData {
+    /// The format of the media the recommendations are for.
+    #[serde(default)]
+    pub format: Option<String>,
     pub recommendations: Option<RecommendationConnection>,
 }
 
@@ -310,6 +313,8 @@ pub(crate) struct MediaCreditsResponse {
 /// One page each of a media entry's characters and staff.
 #[derive(Debug, Deserialize)]
 pub(crate) struct MediaCreditsData {
+    #[serde(default)]
+    pub format: Option<String>,
     #[serde(default)]
     pub characters: Option<CharacterConnection>,
     #[serde(default)]

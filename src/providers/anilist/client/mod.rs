@@ -40,6 +40,11 @@ mod tests;
 /// [`AniListError::NotFound`]. Media whose format is absent, or neither a
 /// movie nor a TV format (e.g. `MUSIC`), is returned by both.
 ///
+/// Credits, external ids and recommendations are per anime, so the methods
+/// here take an id of either kind. The provider-trait methods name a kind
+/// ([`CreditsProvider::movie_credits`](crate::unified::CreditsProvider::movie_credits),
+/// ...) and check it as the details methods do.
+///
 /// # Pages
 ///
 /// A paged method's `page: None` asks for the first page. A page number is

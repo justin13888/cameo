@@ -192,6 +192,42 @@ async fn trait_recommendations_route_through_provider() {
     assert_eq!(result.results[0].title, "Trait Movie");
 }
 
+/// The trait variants accept only their own kind (or an unclassified format);
+/// the native methods accept any.
+#[tokio::test]
+async fn trait_recommendations_check_the_kind() {
+    let id = MediaId::anilist(1);
+    for (format, movie_ok, tv_ok) in [
+        (json!("MOVIE"), true, false),
+        (json!("TV"), false, true),
+        (json!("MUSIC"), true, true),
+        (json!(null), true, true),
+    ] {
+        let mut body = recommendations_response(vec![], 1, 1, 0, false);
+        body["data"]["Media"]["format"] = format.clone();
+        let (_server, client) = mock_client(body).await;
+        let movie = RecommendationProvider::movie_recommendations(&client, &id, None).await;
+        let tv = RecommendationProvider::tv_recommendations(&client, &id, None).await;
+        for (result, ok) in [(movie.map(drop), movie_ok), (tv.map(drop), tv_ok)] {
+            match result {
+                Ok(()) => assert!(ok, "{format}"),
+                Err(e) => assert!(
+                    !ok && matches!(e, ProviderError::NotFound),
+                    "{format}: {e:?}"
+                ),
+            }
+        }
+        client
+            .movie_recommendations(1, None)
+            .await
+            .expect("either kind");
+        client
+            .tv_recommendations(1, None)
+            .await
+            .expect("either kind");
+    }
+}
+
 #[tokio::test]
 async fn similar_titles_are_unsupported() {
     let (server, client) = mock_client(json!({})).await;

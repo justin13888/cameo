@@ -3,13 +3,13 @@
 
 use serde_json::{Value, json};
 
-use super::AniListClient;
+use super::{AniListClient, details::expect_kind};
 use crate::{
     core::{config::TimeWindow, pagination::Page},
     providers::anilist::{
         convert::{
-            MOVIE_FORMATS, TV_FORMATS, anilist_media_to_movie, anilist_media_to_tv, media_page,
-            media_page_root, recommendations_page,
+            Kind, MOVIE_FORMATS, TV_FORMATS, anilist_media_to_movie, anilist_media_to_tv,
+            media_page, media_page_root, recommendations_page,
         },
         discover::DiscoverAnimeBuilder,
         error::AniListError,
@@ -186,7 +186,19 @@ impl AniListClient {
         id: i32,
         page: Option<u32>,
     ) -> Result<Page<UnifiedMovie>, AniListError> {
-        let recs = self.recommendations(id, page).await?;
+        self.movie_recommendations_of(id, page, None).await
+    }
+
+    /// [`movie_recommendations`](Self::movie_recommendations), failing with
+    /// [`AniListError::NotFound`] when the anime `id` names is known not to be
+    /// of the `wanted` kind.
+    pub(crate) async fn movie_recommendations_of(
+        &self,
+        id: i32,
+        page: Option<u32>,
+        wanted: Option<Kind>,
+    ) -> Result<Page<UnifiedMovie>, AniListError> {
+        let recs = self.recommendations(id, page, wanted).await?;
         Ok(recommendations_page(recs)?.filter_map(|item| match item {
             UnifiedSearchResult::Movie(movie) => Some(movie),
             _ => None,
@@ -209,18 +221,32 @@ impl AniListClient {
         id: i32,
         page: Option<u32>,
     ) -> Result<Page<UnifiedTvShow>, AniListError> {
-        let recs = self.recommendations(id, page).await?;
+        self.tv_recommendations_of(id, page, None).await
+    }
+
+    /// [`tv_recommendations`](Self::tv_recommendations), failing with
+    /// [`AniListError::NotFound`] when the anime `id` names is known not to be
+    /// of the `wanted` kind.
+    pub(crate) async fn tv_recommendations_of(
+        &self,
+        id: i32,
+        page: Option<u32>,
+        wanted: Option<Kind>,
+    ) -> Result<Page<UnifiedTvShow>, AniListError> {
+        let recs = self.recommendations(id, page, wanted).await?;
         Ok(recommendations_page(recs)?.filter_map(|item| match item {
             UnifiedSearchResult::TvShow(show) => Some(show),
             _ => None,
         }))
     }
 
-    /// Fetch one page of raw recommendations for an anime.
+    /// Fetch one page of raw recommendations for an anime, which must not be
+    /// known to be of another kind than `wanted`.
     async fn recommendations(
         &self,
         id: i32,
         page: Option<u32>,
+        wanted: Option<Kind>,
     ) -> Result<Option<RecommendationConnection>, AniListError> {
         let (page_num, per_page) = self.page_vars(page);
         let vars = json!({
@@ -241,6 +267,7 @@ impl AniListClient {
             )
             .await?
             .ok_or(AniListError::NotFound)?;
+        expect_kind(media.format.as_deref(), wanted)?;
         Ok(media.recommendations)
     }
 

@@ -52,7 +52,7 @@ impl AniListClient {
             .graphql(query::MEDIA_DETAILS, vars, |r: MediaDetailResponse| r.media)
             .await?
             .ok_or(AniListError::NotFound)?;
-        expect_kind(media.format.as_deref(), Kind::Movie)?;
+        expect_kind(media.format.as_deref(), Some(Kind::Movie))?;
         details_id(&mut media.id, id);
         anilist_media_detail_to_movie_details(media).ok_or(AniListError::NotFound)
     }
@@ -74,7 +74,7 @@ impl AniListClient {
             .graphql(query::MEDIA_DETAILS, vars, |r: MediaDetailResponse| r.media)
             .await?
             .ok_or(AniListError::NotFound)?;
-        expect_kind(media.format.as_deref(), Kind::Tv)?;
+        expect_kind(media.format.as_deref(), Some(Kind::Tv))?;
         details_id(&mut media.id, id);
         anilist_media_detail_to_tv_details(media).ok_or(AniListError::NotFound)
     }
@@ -119,6 +119,17 @@ impl AniListClient {
     /// negative id never names one, so it fails without a request), plus the
     /// [usual request errors](AniListClient#errors).
     pub async fn media_credits(&self, id: i32) -> Result<UnifiedCredits, AniListError> {
+        self.credits_of(id, None).await
+    }
+
+    /// [`media_credits`](Self::media_credits), failing with
+    /// [`AniListError::NotFound`] on the first page when the anime is known
+    /// not to be of the `wanted` kind.
+    pub(crate) async fn credits_of(
+        &self,
+        id: i32,
+        wanted: Option<Kind>,
+    ) -> Result<UnifiedCredits, AniListError> {
         let title = MediaId::anilist(native_id(i64::from(id)).ok_or(AniListError::NotFound)?);
         let mut characters = Vec::new();
         let mut staff = Vec::new();
@@ -147,6 +158,7 @@ impl AniListClient {
                 })
                 .await?
                 .ok_or(AniListError::NotFound)?;
+            expect_kind(media.format.as_deref(), wanted)?;
             if more_characters {
                 let conn = media.characters;
                 more_characters = conn
@@ -172,7 +184,7 @@ impl AniListClient {
     /// (when AniList knows one) and `anilist: Some(id)`.
     ///
     /// AniList tracks no IMDb, TheTVDB, Wikidata, or TMDB ids, so those stay
-    /// `None`. Uses a minimal `{ id idMal }` query rather than the full detail
+    /// `None`. Uses a minimal `{ id idMal format }` query rather than the full detail
     /// selection.
     ///
     /// # Errors
@@ -180,6 +192,17 @@ impl AniListClient {
     /// [`AniListError::NotFound`] when no anime has this id, plus the
     /// [usual request errors](AniListClient#errors).
     pub async fn external_ids(&self, id: i32) -> Result<ExternalIds, AniListError> {
+        self.external_ids_of(id, None).await
+    }
+
+    /// [`external_ids`](Self::external_ids), failing with
+    /// [`AniListError::NotFound`] when the anime is known not to be of the
+    /// `wanted` kind.
+    pub(crate) async fn external_ids_of(
+        &self,
+        id: i32,
+        wanted: Option<Kind>,
+    ) -> Result<ExternalIds, AniListError> {
         let vars = json!({ "id": id });
         tracing::debug!(id, "anilist: graphql MEDIA_EXTERNAL_IDS");
         let media = self
@@ -188,6 +211,7 @@ impl AniListClient {
             })
             .await?
             .ok_or(AniListError::NotFound)?;
+        expect_kind(media.format.as_deref(), wanted)?;
         Ok(external_ids(media.id, media.id_mal))
     }
 
@@ -228,9 +252,10 @@ impl AniListClient {
     }
 }
 
-/// [`AniListError::NotFound`] when `format` is known to be of the other kind.
-fn expect_kind(format: Option<&str>, wanted: Kind) -> Result<(), AniListError> {
-    if is_other_kind(format, wanted) {
+/// [`AniListError::NotFound`] when `format` is known to be of another kind
+/// than `wanted`; `None` wants either kind.
+pub(super) fn expect_kind(format: Option<&str>, wanted: Option<Kind>) -> Result<(), AniListError> {
+    if wanted.is_some_and(|wanted| is_other_kind(format, wanted)) {
         return Err(AniListError::NotFound);
     }
     Ok(())

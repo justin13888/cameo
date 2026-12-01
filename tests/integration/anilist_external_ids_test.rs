@@ -88,6 +88,37 @@ async fn trait_movie_and_tv_external_ids_share_one_query() {
     assert_eq!(movie, tv);
 }
 
+/// The trait variants accept only their own kind (or an unclassified format);
+/// the native method accepts any.
+#[tokio::test]
+async fn trait_external_ids_check_the_kind() {
+    let id = MediaId::anilist(7);
+    for (format, movie_ok, tv_ok) in [
+        (json!("MOVIE"), true, false),
+        (json!("TV"), false, true),
+        (json!("MUSIC"), true, true),
+        (json!(null), true, true),
+    ] {
+        let (_server, client) = mock_client(
+            json!({ "id": 7 }),
+            json!({ "data": { "Media": { "id": 7, "idMal": 8, "format": format } } }),
+        )
+        .await;
+        let movie = client.movie_external_ids(&id).await;
+        let tv = client.tv_external_ids(&id).await;
+        for (result, ok) in [(movie, movie_ok), (tv, tv_ok)] {
+            match result {
+                Ok(_) => assert!(ok, "{format}"),
+                Err(e) => assert!(
+                    !ok && matches!(e, ProviderError::NotFound),
+                    "{format}: {e:?}"
+                ),
+            }
+        }
+        client.external_ids(7).await.expect("either kind");
+    }
+}
+
 // ── find_by_mal_id / find_by_external_id ─────────────────────────────────────
 
 #[tokio::test]

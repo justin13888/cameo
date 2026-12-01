@@ -22,13 +22,19 @@
 //!   [`SeasonProvider`](crate::unified::SeasonProvider).
 //! - **Watch availability:** not implemented.
 //!
+//! Movies and series share one AniList id space, so every lookup here that
+//! names a kind fails with [`ProviderError::NotFound`] when `id` names the
+//! other one. The client's own kind-neutral methods
+//! ([`AniListClient::media_credits`], [`AniListClient::external_ids`] and its
+//! recommendations) accept either.
+//!
 //! The facade reports unimplemented capabilities as
 //! [`Unsupported`](crate::unified::CameoClientError::Unsupported) for
 //! `anilist:*` ids.
 
 use async_trait::async_trait;
 
-use super::client::AniListClient;
+use super::{client::AniListClient, convert::Kind};
 use crate::{
     core::{config::TimeWindow, error::ProviderError, pagination::Page},
     unified::{
@@ -218,21 +224,25 @@ impl DiscoveryProvider for AniListClient {
     }
 }
 
-/// Credits are fetched per anime regardless of format, so the movie and TV
-/// variants share one query.
+/// The movie and TV variants share one query and differ in the kind of anime
+/// they accept.
 #[async_trait]
 impl CreditsProvider for AniListClient {
     async fn movie_credits(&self, id: &MediaId) -> Result<UnifiedCredits, ProviderError> {
-        Ok(AniListClient::media_credits(self, anilist_media_id(id)?).await?)
+        Ok(self
+            .credits_of(anilist_media_id(id)?, Some(Kind::Movie))
+            .await?)
     }
 
     async fn tv_show_credits(&self, id: &MediaId) -> Result<UnifiedCredits, ProviderError> {
-        Ok(AniListClient::media_credits(self, anilist_media_id(id)?).await?)
+        Ok(self
+            .credits_of(anilist_media_id(id)?, Some(Kind::Tv))
+            .await?)
     }
 }
 
-/// External ids are fetched per anime regardless of format, so the movie and
-/// TV variants share one query.
+/// The movie and TV variants share one query and differ in the kind of anime
+/// they accept.
 #[async_trait]
 impl ExternalIdProvider for AniListClient {
     fn external_sources(&self) -> &[ExternalSource] {
@@ -240,11 +250,15 @@ impl ExternalIdProvider for AniListClient {
     }
 
     async fn movie_external_ids(&self, id: &MediaId) -> Result<ExternalIds, ProviderError> {
-        Ok(AniListClient::external_ids(self, anilist_media_id(id)?).await?)
+        Ok(self
+            .external_ids_of(anilist_media_id(id)?, Some(Kind::Movie))
+            .await?)
     }
 
     async fn tv_external_ids(&self, id: &MediaId) -> Result<ExternalIds, ProviderError> {
-        Ok(AniListClient::external_ids(self, anilist_media_id(id)?).await?)
+        Ok(self
+            .external_ids_of(anilist_media_id(id)?, Some(Kind::Tv))
+            .await?)
     }
 
     async fn find_by_external_id(
@@ -272,7 +286,9 @@ impl RecommendationProvider for AniListClient {
         id: &MediaId,
         page: Option<u32>,
     ) -> Result<Page<UnifiedMovie>, ProviderError> {
-        Ok(AniListClient::movie_recommendations(self, anilist_media_id(id)?, page).await?)
+        Ok(self
+            .movie_recommendations_of(anilist_media_id(id)?, page, Some(Kind::Movie))
+            .await?)
     }
 
     async fn tv_recommendations(
@@ -280,7 +296,9 @@ impl RecommendationProvider for AniListClient {
         id: &MediaId,
         page: Option<u32>,
     ) -> Result<Page<UnifiedTvShow>, ProviderError> {
-        Ok(AniListClient::tv_recommendations(self, anilist_media_id(id)?, page).await?)
+        Ok(self
+            .tv_recommendations_of(anilist_media_id(id)?, page, Some(Kind::Tv))
+            .await?)
     }
 
     /// AniList has no "similar titles" list distinct from recommendations.

@@ -110,6 +110,7 @@ pub const DISCOVER_ANIME: &str = anime_list_query!(
 pub const MEDIA_RECOMMENDATIONS: &str = concat!(
     "query MediaRecommendations($id: Int!, $page: Int, $perPage: Int) {\n",
     "  Media(id: $id, type: ANIME) {\n",
+    "    format\n",
     "    recommendations(page: $page, perPage: $perPage, sort: [RATING_DESC]) {\n",
     "      pageInfo { total currentPage lastPage hasNextPage }\n",
     "      nodes {\n",
@@ -154,7 +155,7 @@ query MediaDetails($id: Int!) {
 }
 "#;
 
-/// Fetch only the ids of a single anime by AniList ID — a cheap query for
+/// Fetch only the ids and format of a single anime by AniList ID — a cheap query for
 /// external-id lookups that skips the full detail selection.
 ///
 /// Variables: `$id: Int!`.
@@ -163,6 +164,7 @@ query MediaExternalIds($id: Int!) {
   Media(id: $id, type: ANIME) {
     id
     idMal
+    format
   }
 }
 "#;
@@ -193,6 +195,7 @@ pub const MEDIA_CREDITS: &str = r#"
 query MediaCredits($id: Int!, $characterPage: Int, $staffPage: Int, $perPage: Int) {
   Media(id: $id, type: ANIME) {
     id
+    format
     characters(page: $characterPage, perPage: $perPage, sort: [ROLE, RELEVANCE, ID]) {
       pageInfo { hasNextPage }
       edges {
