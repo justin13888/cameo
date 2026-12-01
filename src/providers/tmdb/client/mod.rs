@@ -37,8 +37,7 @@ use crate::{
 ///
 /// A paged method's `page: None` asks for the first page. A page number is
 /// clamped to `1..=500`, the range TMDB serves, before it is sent: `Some(0)`
-/// fetches page 1 and anything above 500 fetches page 500. The trending
-/// methods are not paged and always return a single page.
+/// fetches page 1 and anything above 500 fetches page 500.
 ///
 /// # Errors
 ///

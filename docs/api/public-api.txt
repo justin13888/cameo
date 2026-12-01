@@ -2397,8 +2397,8 @@ pub async fn cameo::TmdbClient::popular_movies(&self, core::option::Option<u32>)
 pub async fn cameo::TmdbClient::popular_tv_shows(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::TmdbError>
 pub async fn cameo::TmdbClient::top_rated_movies(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::TmdbError>
 pub async fn cameo::TmdbClient::top_rated_tv_shows(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::TmdbError>
-pub async fn cameo::TmdbClient::trending_movies(&self, cameo::TimeWindow) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::TmdbError>
-pub async fn cameo::TmdbClient::trending_tv_shows(&self, cameo::TimeWindow) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::TmdbError>
+pub async fn cameo::TmdbClient::trending_movies(&self, cameo::TimeWindow, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::TmdbError>
+pub async fn cameo::TmdbClient::trending_tv_shows(&self, cameo::TimeWindow, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::TmdbError>
 impl cameo::TmdbClient
 pub async fn cameo::TmdbClient::episode_details(&self, u64, u32, u32) -> core::result::Result<cameo::unified::UnifiedEpisode, cameo::TmdbError>
 pub async fn cameo::TmdbClient::season_details(&self, u64, u32) -> core::result::Result<cameo::unified::UnifiedSeasonDetails, cameo::TmdbError>
@@ -9988,8 +9988,8 @@ pub async fn cameo::TmdbClient::popular_movies(&self, core::option::Option<u32>)
 pub async fn cameo::TmdbClient::popular_tv_shows(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::TmdbError>
 pub async fn cameo::TmdbClient::top_rated_movies(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::TmdbError>
 pub async fn cameo::TmdbClient::top_rated_tv_shows(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::TmdbError>
-pub async fn cameo::TmdbClient::trending_movies(&self, cameo::TimeWindow) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::TmdbError>
-pub async fn cameo::TmdbClient::trending_tv_shows(&self, cameo::TimeWindow) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::TmdbError>
+pub async fn cameo::TmdbClient::trending_movies(&self, cameo::TimeWindow, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::TmdbError>
+pub async fn cameo::TmdbClient::trending_tv_shows(&self, cameo::TimeWindow, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::TmdbError>
 impl cameo::TmdbClient
 pub async fn cameo::TmdbClient::episode_details(&self, u64, u32, u32) -> core::result::Result<cameo::unified::UnifiedEpisode, cameo::TmdbError>
 pub async fn cameo::TmdbClient::season_details(&self, u64, u32) -> core::result::Result<cameo::unified::UnifiedSeasonDetails, cameo::TmdbError>

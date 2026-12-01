@@ -283,7 +283,7 @@ async fn zero_episode_runtime_is_unknown() {
 // ── Trending ──────────────────────────────────────────────────────────────────
 
 #[tokio::test]
-async fn trending_day_hits_day_window_and_sends_no_page() {
+async fn trending_day_hits_day_window_and_omits_an_unset_page() {
     let server = MockServer::start().await;
     mount(
         &server,
@@ -301,9 +301,11 @@ async fn trending_day_hits_day_window_and_sends_no_page() {
     .await;
     let client = client(&server, |c| c);
 
-    // TMDB trending is not paginated: the inherent methods take no page.
-    let movies = client.trending_movies(TimeWindow::Day).await.unwrap();
-    let shows = client.trending_tv_shows(TimeWindow::Day).await.unwrap();
+    let movies = client.trending_movies(TimeWindow::Day, None).await.unwrap();
+    let shows = client
+        .trending_tv_shows(TimeWindow::Day, None)
+        .await
+        .unwrap();
 
     assert_eq!(movies.page, 1);
     assert_eq!(shows.page, 1);
@@ -311,7 +313,7 @@ async fn trending_day_hits_day_window_and_sends_no_page() {
 }
 
 #[tokio::test]
-async fn trending_trait_impl_ignores_page_and_sends_no_page() {
+async fn trending_trait_impl_forwards_page() {
     let server = MockServer::start().await;
     mount(
         &server,
@@ -329,17 +331,17 @@ async fn trending_trait_impl_ignores_page_and_sends_no_page() {
     .await;
     let client = client(&server, |c| c);
 
-    // The trait keeps `page` for other providers; TMDB ignores it.
-    let movies = DiscoveryProvider::trending_movies(&client, TimeWindow::Day, Some(3))
+    DiscoveryProvider::trending_movies(&client, TimeWindow::Day, Some(3))
         .await
         .unwrap();
-    let shows = DiscoveryProvider::trending_tv_shows(&client, TimeWindow::Day, Some(3))
+    DiscoveryProvider::trending_tv_shows(&client, TimeWindow::Day, Some(0))
         .await
         .unwrap();
 
-    assert_eq!(movies.page, 1);
-    assert_eq!(shows.page, 1);
-    assert_eq!(sent_queries(&server).await, vec![query(&[]), query(&[])]);
+    assert_eq!(
+        sent_queries(&server).await,
+        vec![query(&[("page", "3")]), query(&[("page", "1")])]
+    );
 }
 
 // ── Response shaping ──────────────────────────────────────────────────────────

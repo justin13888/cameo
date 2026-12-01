@@ -39,7 +39,7 @@ mod tmdb_credits;
 pub(crate) mod tv;
 pub(crate) mod watch_providers;
 
-pub(crate) use page::{MAX_PAGE, TmdbPaged, single_page};
+pub(crate) use page::{MAX_PAGE, TmdbPaged};
 
 use crate::{
     generated::tmdb::Nullable,

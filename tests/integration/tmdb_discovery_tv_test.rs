@@ -40,42 +40,92 @@ async fn tv_popular_list_deserializes_response() {
     assert_eq!(page.results[0].name, "Dirty Linen");
 }
 
-/// Trending ignores the page argument, so a body claiming more pages still
-/// yields a single page, and a stream over it ends after one request.
+/// A stream over trending requests each page TMDB reports once, then ends.
 #[tokio::test]
-async fn trending_tv_is_a_single_page_and_its_stream_terminates() {
+async fn trending_tv_stream_walks_every_page() {
     let (server, client) = setup_mock_client().await;
 
-    Mock::given(method("GET"))
-        .and(path("/3/trending/tv/week"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "page": 1,
-            "results": [{ "id": 1396, "name": "Breaking Bad" }],
-            "total_pages": 1000,
-            "total_results": 20_000,
-        })))
-        .expect(2)
-        .mount(&server)
-        .await;
+    for page in 1..=2 {
+        Mock::given(method("GET"))
+            .and(path("/3/trending/tv/week"))
+            .and(query_param("page", page.to_string()))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "page": page,
+                "results": [{ "id": page, "name": format!("Show {page}") }],
+                "total_pages": 2,
+                "total_results": 40,
+            })))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
 
-    let page = client
-        .trending_tv_shows(cameo::TimeWindow::Week)
-        .await
-        .unwrap();
-    assert!(!page.has_next);
-    assert_eq!(page.next, None);
-    assert_eq!(page.total_pages, 1);
-    assert_eq!(page.total_results, 20_000);
-
-    let stream = into_stream(move |_page| {
+    let stream = into_stream(move |page| {
         let client = client.clone();
-        async move { client.trending_tv_shows(cameo::TimeWindow::Week).await }
+        async move {
+            client
+                .trending_tv_shows(cameo::TimeWindow::Week, Some(page))
+                .await
+        }
     });
     let items: Vec<_> = tokio::time::timeout(Duration::from_secs(60), stream.collect::<Vec<_>>())
         .await
         .expect("trending stream terminates");
-    assert_eq!(items.len(), 1);
-    assert_eq!(items[0].as_ref().unwrap().provider_id, "tmdb:1396");
+    let ids: Vec<_> = items
+        .iter()
+        .map(|item| item.as_ref().unwrap().provider_id.to_string())
+        .collect();
+    assert_eq!(ids, ["tmdb:1", "tmdb:2"]);
+}
+
+/// A trending page past TMDB's limit is clamped to page 500, which is the
+/// last page whatever total TMDB reports.
+#[tokio::test]
+async fn trending_tv_page_500_is_the_last_page() {
+    let (server, client) = setup_mock_client().await;
+
+    Mock::given(method("GET"))
+        .and(path("/3/trending/tv/week"))
+        .and(query_param("page", "500"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "page": 500,
+            "results": [{ "id": 1396, "name": "Breaking Bad" }],
+            "total_pages": 1000,
+            "total_results": 20_000,
+        })))
+        .mount(&server)
+        .await;
+
+    let page = client
+        .trending_tv_shows(cameo::TimeWindow::Week, Some(501))
+        .await
+        .unwrap();
+
+    assert_eq!(page.page, 500);
+    assert!(!page.has_next);
+    assert_eq!(page.next, None);
+    assert_eq!(page.total_pages, 500);
+    assert_eq!(page.total_results, 20_000);
+}
+
+/// A trending body without a page number falls back to the requested page.
+#[tokio::test]
+async fn trending_tv_page_falls_back_to_the_requested_page() {
+    let (server, client) = setup_mock_client().await;
+
+    Mock::given(method("GET"))
+        .and(path("/3/trending/tv/week"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "total_pages": 5 })))
+        .mount(&server)
+        .await;
+
+    let page = client
+        .trending_tv_shows(cameo::TimeWindow::Week, Some(2))
+        .await
+        .unwrap();
+
+    assert_eq!(page.page, 2);
+    assert_eq!(page.next_page(), Some(3));
 }
 
 /// The discover builder's page 500 of a longer result set is the last page.
