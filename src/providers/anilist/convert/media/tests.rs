@@ -112,7 +112,7 @@ fn list_and_detail_agree_on_runtime_episodes_status() {
     assert_eq!(details.movie.runtime, summary.runtime);
     assert_eq!(details.movie.status, summary.status);
     assert_eq!(details.runtime, Some(23));
-    assert_eq!(details.status.as_deref(), Some("RELEASING"));
+    assert_eq!(details.status, Some(MovieStatus::InProduction));
 }
 
 #[test]

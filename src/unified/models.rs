@@ -2,11 +2,14 @@ use serde::{Deserialize, Serialize};
 
 use super::{date::PartialDate, genre::Genre, media_id::MediaId};
 
+/// The release status of a movie.
+mod movie;
 /// People, their gender, and the cast and crew credited on a title.
 mod person;
 /// The release status and format of a TV series.
 mod series;
 
+pub use movie::MovieStatus;
 pub use person::{
     Gender, UnifiedCastCredit, UnifiedCredits, UnifiedCrewCredit, UnifiedPerson,
     UnifiedPersonDetails,
@@ -153,13 +156,13 @@ pub struct UnifiedMovie {
     /// fill both with the same value. TMDB list endpoints do not return a
     /// runtime, so TMDB summaries leave this `None`.
     pub runtime: Option<u32>,
-    /// Release status as reported by the provider (e.g. TMDB `"Released"`,
-    /// AniList `"FINISHED"`), if present in summary results.
+    /// Release status (e.g. TMDB `"Released"` and AniList `"FINISHED"` both
+    /// map to [`MovieStatus::Released`]), if present in summary results.
     ///
     /// Same semantics as [`UnifiedMovieDetails::status`]; detail conversions
     /// fill both with the same value. TMDB list endpoints do not return a
     /// status, so TMDB summaries leave this `None`.
-    pub status: Option<String>,
+    pub status: Option<MovieStatus>,
 }
 
 /// Detailed movie information in the unified model.
@@ -176,8 +179,9 @@ pub struct UnifiedMovieDetails {
     pub budget: Option<u64>,
     /// Box office revenue in USD.
     pub revenue: Option<u64>,
-    /// Release status (e.g. "Released", "In Production").
-    pub status: Option<String>,
+    /// Release status; an unrecognized provider value is kept in
+    /// [`MovieStatus::Other`].
+    pub status: Option<MovieStatus>,
     /// Homepage URL.
     pub homepage: Option<String>,
     /// IMDB ID (e.g. `"tt0137523"`).

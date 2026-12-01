@@ -6,11 +6,11 @@
 //! from the unified traits (#36).
 
 use cameo::{
-    AlternativeTitle, Collection, Company, Creator, Gender, Genre, MediaId, Network, PartialDate,
-    SeriesStatus, SeriesType, TitleKind, UnifiedEpisode, UnifiedMovie, UnifiedMovieDetails,
-    UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason, UnifiedSeasonDetails,
-    UnifiedStreamingService, UnifiedTvShow, UnifiedTvShowDetails, UnifiedWatchProviderEntry,
-    UnifiedWatchProviders,
+    AlternativeTitle, Collection, Company, Creator, Gender, Genre, MediaId, MovieStatus, Network,
+    PartialDate, SeriesStatus, SeriesType, TitleKind, UnifiedEpisode, UnifiedMovie,
+    UnifiedMovieDetails, UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason,
+    UnifiedSeasonDetails, UnifiedStreamingService, UnifiedTvShow, UnifiedTvShowDetails,
+    UnifiedWatchProviderEntry, UnifiedWatchProviders,
 };
 
 #[test]
@@ -79,10 +79,10 @@ fn build_movie_and_details() {
         .with_original_language("en")
         .with_adult(false)
         .with_runtime(139)
-        .with_status("Released");
+        .with_status(MovieStatus::Released);
     assert_eq!(movie.title, "Fight Club");
     assert_eq!(movie.runtime, Some(139));
-    assert_eq!(movie.status.as_deref(), Some("Released"));
+    assert_eq!(movie.status, Some(MovieStatus::Released));
     assert_eq!(movie.alternative_titles[0].kind, TitleKind::English);
     assert_eq!(movie.alternative_titles[0].language.as_deref(), Some("en"));
     assert_eq!(movie.release_date, PartialDate::from_year(1999).into());
@@ -92,7 +92,7 @@ fn build_movie_and_details() {
         .with_runtime(139)
         .with_budget(63_000_000)
         .with_revenue(100_853_753)
-        .with_status("Released")
+        .with_status(MovieStatus::Released)
         .with_homepage("https://example.com")
         .with_imdb_id("tt0137523")
         .with_production_companies(vec![

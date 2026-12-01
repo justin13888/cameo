@@ -93,8 +93,8 @@ impl UnifiedMovie {
         self
     }
     /// Set the release status.
-    pub fn with_status(mut self, value: impl Into<String>) -> Self {
-        self.status = Some(value.into());
+    pub fn with_status(mut self, value: MovieStatus) -> Self {
+        self.status = Some(value);
         self
     }
 }
@@ -141,8 +141,8 @@ impl UnifiedMovieDetails {
         self
     }
     /// Set the release status.
-    pub fn with_status(mut self, value: impl Into<String>) -> Self {
-        self.status = Some(value.into());
+    pub fn with_status(mut self, value: MovieStatus) -> Self {
+        self.status = Some(value);
         self
     }
     /// Set the homepage URL.

@@ -68,6 +68,11 @@ impl From<types::MovieDetailsResponse> for UnifiedMovieDetails {
             .into_option()
             .map(parse_collection);
         let runtime = m.runtime.into_option().filter(|&v| v > 0).map(|v| v as u32);
+        let status = m
+            .status
+            .as_option()
+            .map(String::as_str)
+            .map(MovieStatus::from_tmdb);
 
         UnifiedMovieDetails {
             movie: UnifiedMovie {
@@ -93,13 +98,13 @@ impl From<types::MovieDetailsResponse> for UnifiedMovieDetails {
                 adult: m.adult.into_option(),
                 // The embedded summary mirrors the detail-level runtime/status.
                 runtime,
-                status: m.status.clone().into_option(),
+                status: status.clone(),
             },
             tagline: m.tagline.into_option(),
             runtime,
             budget: m.budget.into_option().filter(|&v| v > 0).map(|v| v as u64),
             revenue: m.revenue.into_option().filter(|&v| v > 0).map(|v| v as u64),
-            status: m.status.into_option(),
+            status,
             homepage: m.homepage.into_option(),
             imdb_id: m.imdb_id.into_option(),
             production_companies: m
@@ -155,7 +160,7 @@ mod tests {
         generated::tmdb::{Nullable, types},
         unified::{
             genre::Genre,
-            models::{UnifiedMovie, UnifiedMovieDetails},
+            models::{MovieStatus, UnifiedMovie, UnifiedMovieDetails},
         },
     };
 
@@ -220,7 +225,7 @@ mod tests {
         let details: UnifiedMovieDetails = raw.into();
         assert_eq!(details.runtime, Some(139));
         assert_eq!(details.movie.runtime, details.runtime);
-        assert_eq!(details.status.as_deref(), Some("Released"));
+        assert_eq!(details.status, Some(MovieStatus::Released));
         assert_eq!(details.movie.status, details.status);
     }
 
@@ -297,7 +302,7 @@ mod tests {
         assert_eq!(movie.adult, Some(false));
         assert!(movie.alternative_titles.is_empty());
         assert_eq!(movie.runtime, None);
-        assert_eq!(movie.status.as_deref(), Some("Released"));
+        assert_eq!(movie.status, Some(MovieStatus::Released));
 
         assert_eq!(
             details.tagline.as_deref(),
@@ -306,7 +311,7 @@ mod tests {
         assert_eq!(details.runtime, None);
         assert_eq!(details.budget, Some(63_000_000));
         assert_eq!(details.revenue, None);
-        assert_eq!(details.status.as_deref(), Some("Released"));
+        assert_eq!(details.status, Some(MovieStatus::Released));
         assert_eq!(
             details.homepage.as_deref(),
             Some("https://www.warnerbros.com/movies/matrix")

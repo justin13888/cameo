@@ -71,7 +71,9 @@
   "spoken_languages": [
     "English"
   ],
-  "status": "Released",
+  "status": {
+    "Other": "Completed"
+  },
   "tagline": "Mischief. Mayhem. Soap.",
   "video": false
 }

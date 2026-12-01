@@ -6,8 +6,8 @@ use crate::{
     unified::{
         genre::Genre,
         models::{
-            AlternativeTitle, Company, SeriesStatus, TitleKind, UnifiedMovie, UnifiedMovieDetails,
-            UnifiedSearchResult, UnifiedTvShow, UnifiedTvShowDetails,
+            AlternativeTitle, Company, MovieStatus, SeriesStatus, TitleKind, UnifiedMovie,
+            UnifiedMovieDetails, UnifiedSearchResult, UnifiedTvShow, UnifiedTvShowDetails,
         },
     },
 };
@@ -156,8 +156,8 @@ pub fn anilist_media_to_movie(m: AniListMedia) -> Option<UnifiedMovie> {
         adult: m.is_adult,
         // A movie's `duration` is its full runtime.
         runtime: non_negative(m.duration),
-        // AniList's raw `MediaStatus`, exactly as the detail conversion reports it.
-        status: m.status,
+        // AniList's `MediaStatus`, mapped exactly as the detail conversion maps it.
+        status: m.status.as_deref().map(MovieStatus::from_anilist),
     })
 }
 
@@ -267,6 +267,7 @@ pub fn anilist_media_detail_to_movie_details(m: AniListMediaDetail) -> Option<Un
         .map(|g| Genre::from_anilist_genre(g))
         .collect();
     let runtime = non_negative(m.duration);
+    let status = m.status.as_deref().map(MovieStatus::from_anilist);
 
     Some(UnifiedMovieDetails {
         movie: UnifiedMovie {
@@ -290,13 +291,13 @@ pub fn anilist_media_detail_to_movie_details(m: AniListMediaDetail) -> Option<Un
             adult: m.is_adult,
             // The embedded summary mirrors the detail-level runtime/status.
             runtime,
-            status: m.status.clone(),
+            status: status.clone(),
         },
         tagline: None,
         runtime,
         budget: None,
         revenue: None,
-        status: m.status,
+        status,
         homepage: None,
         imdb_id: None,
         production_companies,

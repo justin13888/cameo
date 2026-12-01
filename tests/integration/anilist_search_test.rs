@@ -1,5 +1,5 @@
 use cameo::{
-    AlternativeTitle, RetryPolicy, SeriesStatus, TitleKind,
+    AlternativeTitle, MovieStatus, RetryPolicy, SeriesStatus, TitleKind,
     providers::anilist::{AniListClient, AniListConfig, AniListError},
     unified::UnifiedSearchResult,
 };
@@ -151,7 +151,7 @@ async fn search_movies_maps_runtime_and_status() {
 
     let movie = &result.results[0];
     assert_eq!(movie.runtime, Some(106));
-    assert_eq!(movie.status.as_deref(), Some("FINISHED"));
+    assert_eq!(movie.status, Some(MovieStatus::Released));
 }
 
 #[tokio::test]

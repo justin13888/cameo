@@ -19,7 +19,9 @@ use jiff::{Timestamp, civil::Date, tz::TimeZone};
 pub use key::{CacheKey, MediaType};
 pub use sqlite::SqliteCache;
 
-use crate::unified::{PartialDate, SeriesStatus, UnifiedMovieDetails, UnifiedTvShowDetails};
+use crate::unified::{
+    MovieStatus, PartialDate, SeriesStatus, UnifiedMovieDetails, UnifiedTvShowDetails,
+};
 
 /// TTL configuration for the cache layer.
 ///
@@ -178,23 +180,20 @@ impl CacheTtlConfig {
     /// [`status`](crate::unified::models::UnifiedMovie::status).
     ///
     /// Selection logic (first match wins):
-    /// 1. Status is "Released" **and** release date is older than
+    /// 1. Status is [`MovieStatus::Released`] **and** release date is older than
     ///    [`old_content_threshold_days`](CacheTtlConfig::old_content_threshold_days)
     ///    → [`old_content_details_ttl`](CacheTtlConfig::old_content_details_ttl)
-    /// 2. Status indicates active production *or* release date is within
+    /// 2. Status is [`MovieStatus::Rumored`], [`MovieStatus::Planned`],
+    ///    [`MovieStatus::InProduction`] or [`MovieStatus::PostProduction`] *or*
+    ///    release date is within
     ///    [`recent_content_threshold_days`](CacheTtlConfig::recent_content_threshold_days)
     ///    → [`recent_content_details_ttl`](CacheTtlConfig::recent_content_details_ttl)
     /// 3. Fallback → [`details`](CacheTtlConfig::details)
     pub fn movie_details_ttl(&self, details: &UnifiedMovieDetails) -> Duration {
-        let status = details
-            .status
-            .as_deref()
-            .or(details.movie.status.as_deref());
+        let status = details.status.as_ref().or(details.movie.status.as_ref());
         let release_days = details.movie.release_date.and_then(Self::days_since);
 
-        // Recognize both TMDB ("Released") and AniList ("FINISHED") statuses so
-        // the age-aware policy applies to both providers, not just TMDB.
-        let is_released = matches!(status, Some("Released") | Some("FINISHED"));
+        let is_released = matches!(status, Some(MovieStatus::Released));
         let is_old = release_days
             .map(|d| d > self.old_content_threshold_days as i64)
             .unwrap_or(false);
@@ -205,12 +204,10 @@ impl CacheTtlConfig {
 
         let is_in_production = matches!(
             status,
-            Some("In Production")
-                | Some("Post Production")
-                | Some("Planned")
-                | Some("Rumored")
-                | Some("RELEASING")
-                | Some("NOT_YET_RELEASED")
+            Some(MovieStatus::Rumored)
+                | Some(MovieStatus::Planned)
+                | Some(MovieStatus::InProduction)
+                | Some(MovieStatus::PostProduction)
         );
         let is_recent = release_days
             .map(|d| d <= self.recent_content_threshold_days as i64)
