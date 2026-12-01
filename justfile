@@ -67,7 +67,7 @@ test-all:
 
 # Run live tests (requires TMDB_API_TOKEN in env or .env); one at a time
 test-live:
-    set -a; source .env; set +a && cargo nextest run --profile live --features full,live-tests
+    set -a && { [ ! -f .env ] || . ./.env; } && set +a && cargo nextest run --profile live --features full,live-tests
 
 # Generate docs
 doc:
