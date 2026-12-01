@@ -8,7 +8,8 @@ nextest-version = { required = "0.9.140" }
 
 [profile.default]
 # The `live_*` tests (compiled only with the `live-tests` feature) hit the real
-# TMDB and AniList APIs and need TMDB_API_TOKEN, so a plain run, including one
+# TMDB, AniList and TheTVDB APIs and need TMDB_API_TOKEN (TheTVDB's skip
+# themselves, reported as passed, without TVDB_API_KEY), so a plain run, including one
 # with `--all-features`, leaves them out. `--profile live` runs them.
 default-filter = "not test(/::live_/)"
 # No retries: a flaky test is a bug to fix, not a failure to hide.

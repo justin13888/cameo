@@ -46,7 +46,9 @@ cargo nextest run --no-default-features --features anilist
 # Every feature; live tests are still filtered out
 cargo nextest run --all-features
 
-# Live TMDB + AniList tests, one at a time (requires TMDB_API_TOKEN in env or .env)
+# Live TMDB + AniList + TheTVDB tests, one at a time (requires TMDB_API_TOKEN in
+# env or .env; without TVDB_API_KEY, and TVDB_PIN for a user-supported key, the
+# TheTVDB tests skip themselves and are reported as passed)
 just test-live
 TMDB_API_TOKEN=xxx cargo nextest run --profile live --features full,live-tests
 ```

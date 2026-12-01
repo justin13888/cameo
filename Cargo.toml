@@ -29,7 +29,7 @@ tmdb = ["dep:bytes", "dep:http", "dep:http-body", "dep:secrecy", "dep:url"]
 anilist = []
 tvdb = []
 cache = ["dep:rusqlite", "dep:dirs"]
-live-tests = [] # Gate for tests that hit the real provider APIs (TMDB and AniList)
+live-tests = [] # Gate for tests that hit the real provider APIs (TMDB, AniList and TheTVDB)
 
 [dependencies]
 # Runtime of the spargen-generated TMDB client (src/generated/tmdb.rs embeds

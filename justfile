@@ -65,7 +65,7 @@ test-all-features:
 test-all:
     cargo nextest run --features full
 
-# Run live tests (requires TMDB_API_TOKEN in env or .env); one at a time
+# Run live tests (requires TMDB_API_TOKEN in env or .env; TheTVDB ones skip without TVDB_API_KEY); one at a time
 test-live:
     set -a && { [ ! -f .env ] || . ./.env; } && set +a && cargo nextest run --profile live --features full,live-tests
 
