@@ -28,8 +28,7 @@ impl AniListClient {
     /// accepted for trait compatibility but is always ignored — AniList
     /// returns a single global trending list regardless of the requested window.
     ///
-    /// Unlike TMDB's, AniList's trending list is paged: `page` is sent as
-    /// [`AniListClient`'s pages](AniListClient#pages) are.
+    /// `page` is sent as [`AniListClient`'s pages](AniListClient#pages) are.
     ///
     /// # Errors
     ///
@@ -58,8 +57,7 @@ impl AniListClient {
     /// accepted for trait compatibility but is always ignored — AniList
     /// returns a single global trending list regardless of the requested window.
     ///
-    /// Unlike TMDB's, AniList's trending list is paged: `page` is sent as
-    /// [`AniListClient`'s pages](AniListClient#pages) are.
+    /// `page` is sent as [`AniListClient`'s pages](AniListClient#pages) are.
     ///
     /// # Errors
     ///
