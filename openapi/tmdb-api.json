@@ -6948,6 +6948,16 @@
                 "type": "null"
               }
             ]
+          },
+          "external_ids": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MovieExternalIdsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -12350,6 +12360,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/TvSeriesContentRatingsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_ids": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TvSeriesExternalIdsResponse"
               },
               {
                 "type": "null"
