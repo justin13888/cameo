@@ -63,6 +63,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Correct public-API documentation drift ([#150](https://github.com/justin13888/cameo/pull/150))
 
 
+## [0.4.0](https://github.com/justin13888/cameo/releases/tag/v0.4.0) - 2026-11-15
+
+[Changes since 0.3.0](https://github.com/justin13888/cameo/compare/v0.3.0...v0.4.0)
+
+### Added
+
+- Typed genre discover filters and typed TV series status/type ([#134](https://github.com/justin13888/cameo/pull/134)) [**breaking**]
+
+### Fixed
+
+- Report unsent requests as TmdbError::Request, not Api status 0 ([#135](https://github.com/justin13888/cameo/pull/135)) [**breaking**]
+
+### Changed
+
+- Drop the ignored page argument from TmdbClient trending methods ([#136](https://github.com/justin13888/cameo/pull/136)) [**breaking**]
+
+### Documentation
+
+- Bring contributor docs in line with the code ([#133](https://github.com/justin13888/cameo/pull/133))
+
+
+## [0.3.0](https://github.com/justin13888/cameo/releases/tag/v0.3.0) - 2026-11-15
+
+[Changes since 0.2.0](https://github.com/justin13888/cameo/compare/v0.2.0...v0.3.0)
+
+### Added
+
+- Unified credits (cast and crew) for movies and TV shows, including AniList ([#127](https://github.com/justin13888/cameo/pull/127))
+- External ids and find-by-external-id (imdb, tvdb, mal, wikidata) ([#118](https://github.com/justin13888/cameo/pull/118))
+- Include episodes, duration and status in list results ([#116](https://github.com/justin13888/cameo/pull/116))
+- Keep every title variant (romaji, native, synonyms) as alternative_titles ([#117](https://github.com/justin13888/cameo/pull/117))
+- Filtered discover builder and recommendations ([#119](https://github.com/justin13888/cameo/pull/119))
+
+### Fixed
+
+- Accept null in TMDB response fields; in_production and video become `Option<bool>` ([#114](https://github.com/justin13888/cameo/pull/114)) [**breaking**]
+- Classify GraphQL errors and 5xx replies as upstream errors, not not-found ([#112](https://github.com/justin13888/cameo/pull/112))
+- Keep API credentials out of error messages and Debug output ([#113](https://github.com/justin13888/cameo/pull/113))
+- Return no original_language for unmapped countries ([#111](https://github.com/justin13888/cameo/pull/111))
+- Clear RustSec advisories failing cargo-deny (rusqlite 0.41, MSRV 1.89) ([#124](https://github.com/justin13888/cameo/pull/124)) [**breaking**]
+
+### Changed
+
+- Generate the TMDB client with spargen from the OpenAPI 3.1 spec ([#128](https://github.com/justin13888/cameo/pull/128)) [**breaking**]
+
+### Documentation
+
+- State that numberless season and episode list items are dropped ([#130](https://github.com/justin13888/cameo/pull/130))
+
+
 ## [0.2.0](https://github.com/justin13888/cameo/releases/tag/v0.2.0) - 2026-07-03
 
 ### Added
@@ -133,5 +183,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tracing` instrumentation on all provider methods for structured observability
 - Feature flags: `tmdb`, `anilist`, `cache` (all on by default via `full`); `live-tests` gates tests that hit real APIs
 
-[Unreleased]: https://github.com/justin13888/cameo/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/justin13888/cameo/compare/v0.5.0...HEAD
 [0.1.0]: https://github.com/justin13888/cameo/releases/tag/v0.1.0
