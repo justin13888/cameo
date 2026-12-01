@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0](https://github.com/justin13888/cameo/releases/tag/v0.6.0) - 2026-12-01
+
+### Added
+
+- Restore the page argument on the trending methods [**breaking**]
+- Carry external ids on the details models
+- Report the next and last episode to air
+- Type the movie status with MovieStatus [**breaking**]
+
+### Fixed
+
+- Check the kind in the provider-trait lookups [**breaking**]
+- Reject details lookups of the other kind [**breaking**]
+- Bump url to 2.5.9 for RUSTSEC-2026-0592 ([#198](https://github.com/justin13888/cameo/pull/198))
+
+### Documentation
+
+- Record the movie status names TheTVDB lists
+
+
 ## [0.5.0](https://github.com/justin13888/cameo/releases/tag/v0.5.0) - 2026-11-22
 
 ### Added
