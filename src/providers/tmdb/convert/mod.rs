@@ -30,6 +30,7 @@
 
 pub(crate) mod certifications;
 pub(crate) mod credits;
+pub(crate) mod external_ids;
 mod images;
 pub(crate) mod movie;
 mod page;

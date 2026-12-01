@@ -4,7 +4,7 @@
 use super::{TmdbClient, requested_id};
 use crate::{
     generated::tmdb::{self, types},
-    providers::tmdb::error::TmdbError,
+    providers::tmdb::{convert::external_ids, error::TmdbError},
     unified::{
         conversions::native_id,
         external_ids::{ExternalId, ExternalIds, ExternalMatch, ExternalSource},
@@ -30,16 +30,11 @@ impl TmdbClient {
         let body = self
             .execute(|| self.inner.movie_external_ids(wire_id))
             .await?;
-        let mut ids = ExternalIds::new().with_tmdb(movie_id);
-        ids.imdb = non_empty(body.imdb_id.into_option());
-        // The spec leaves the movie `wikidata_id` untyped; it is a string or null.
-        ids.wikidata = non_empty(
-            body.wikidata_id
-                .as_ref()
-                .and_then(serde_json::Value::as_str)
-                .map(str::to_owned),
-        );
-        Ok(ids)
+        Ok(external_ids::movie_ids(
+            Some(movie_id),
+            body.imdb_id,
+            body.wikidata_id,
+        ))
     }
 
     /// Get the external ids (IMDb, TheTVDB, Wikidata) of a TV series.
@@ -58,11 +53,12 @@ impl TmdbClient {
         let body = self
             .execute(|| self.inner.tv_series_external_ids(wire_id))
             .await?;
-        let mut ids = ExternalIds::new().with_tmdb(series_id);
-        ids.imdb = non_empty(body.imdb_id.into_option());
-        ids.tvdb = body.tvdb_id.into_option().and_then(native_id);
-        ids.wikidata = non_empty(body.wikidata_id.into_option());
-        Ok(ids)
+        Ok(external_ids::tv_series_ids(
+            Some(series_id),
+            body.imdb_id,
+            body.tvdb_id,
+            body.wikidata_id,
+        ))
     }
 
     /// Find TMDB movies and TV shows by an IMDb, TheTVDB, or Wikidata id
@@ -115,9 +111,4 @@ impl TmdbClient {
             .map(|n| ExternalMatch::tv_show(MediaId::tmdb(n)));
         Ok(movies.chain(shows).collect())
     }
-}
-
-/// Treat an empty string (TMDB's placeholder for an unknown external id) as absent.
-fn non_empty(value: Option<String>) -> Option<String> {
-    value.filter(|s| !s.is_empty())
 }

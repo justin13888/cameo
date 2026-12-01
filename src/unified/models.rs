@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{date::PartialDate, genre::Genre, media_id::MediaId};
+use super::{date::PartialDate, external_ids::ExternalIds, genre::Genre, media_id::MediaId};
 
 /// The release status of a movie.
 mod movie;
@@ -205,6 +205,10 @@ pub struct UnifiedMovieDetails {
     /// them only when the `release_dates` append is requested (see
     /// `TmdbClient::movie_details_with_append`).
     pub certifications: Vec<Certification>,
+    /// Every external id the details response carries. `movie_external_ids`
+    /// fetches the ids alone.
+    #[serde(default)]
+    pub external_ids: ExternalIds,
 }
 
 /// A TV show in the unified model.
@@ -319,6 +323,10 @@ pub struct UnifiedTvShowDetails {
     pub next_episode_to_air: Option<UnifiedEpisodeAiring>,
     /// The last episode that aired (TMDB only).
     pub last_episode_to_air: Option<UnifiedEpisodeAiring>,
+    /// Every external id the details response carries. `tv_external_ids`
+    /// fetches the ids alone.
+    #[serde(default)]
+    pub external_ids: ExternalIds,
 }
 
 /// Summary information about a single season of a TV show.

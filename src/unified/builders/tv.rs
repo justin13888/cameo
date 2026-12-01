@@ -2,7 +2,9 @@
 //! [`UnifiedSeason`], [`UnifiedSeasonDetails`], [`UnifiedEpisode`],
 //! [`Network`] and [`Creator`].
 
-use crate::unified::{date::PartialDate, genre::Genre, media_id::MediaId, models::*};
+use crate::unified::{
+    date::PartialDate, external_ids::ExternalIds, genre::Genre, media_id::MediaId, models::*,
+};
 
 impl UnifiedTvShow {
     /// Create a TV show with the required identity fields.
@@ -135,6 +137,7 @@ impl UnifiedTvShowDetails {
             certifications: Vec::new(),
             next_episode_to_air: None,
             last_episode_to_air: None,
+            external_ids: ExternalIds::new(),
         }
     }
 
@@ -231,6 +234,11 @@ impl UnifiedTvShowDetails {
     /// Set the last episode that aired.
     pub fn with_last_episode_to_air(mut self, value: UnifiedEpisodeAiring) -> Self {
         self.last_episode_to_air = Some(value);
+        self
+    }
+    /// Set the external ids.
+    pub fn with_external_ids(mut self, value: ExternalIds) -> Self {
+        self.external_ids = value;
         self
     }
 }

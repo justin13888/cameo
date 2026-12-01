@@ -1,7 +1,8 @@
 //! TMDB movie type → unified model conversions.
 
 use super::{
-    certifications, resolve_backdrop, resolve_date, resolve_logo, resolve_poster, tmdb_media_id,
+    certifications, external_ids, resolve_backdrop, resolve_date, resolve_logo, resolve_poster,
+    tmdb_media_id,
 };
 use crate::{
     generated::tmdb::types,
@@ -73,6 +74,7 @@ impl From<types::MovieDetailsResponse> for UnifiedMovieDetails {
             .as_option()
             .map(String::as_str)
             .map(MovieStatus::from_tmdb);
+        let external_ids = external_ids::movie_details_ids(m.id, m.imdb_id.clone(), m.external_ids);
 
         UnifiedMovieDetails {
             movie: UnifiedMovie {
@@ -140,6 +142,7 @@ impl From<types::MovieDetailsResponse> for UnifiedMovieDetails {
             .into_iter()
             .map(Certification::from)
             .collect(),
+            external_ids,
         }
     }
 }

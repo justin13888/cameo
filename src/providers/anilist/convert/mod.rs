@@ -15,7 +15,8 @@ pub(crate) use person::*;
 use crate::{
     providers::anilist::response::{AniListAiringSchedule, AniListDate},
     unified::{
-        conversions::native_id, date::PartialDate, media_id::MediaId, models::UnifiedEpisodeAiring,
+        conversions::native_id, date::PartialDate, external_ids::ExternalIds, media_id::MediaId,
+        models::UnifiedEpisodeAiring,
     },
 };
 
@@ -38,6 +39,15 @@ pub(crate) fn staff_id(id: i32) -> Option<MediaId> {
         tracing::warn!(staff_id = id, "anilist: skipping staff with an invalid id");
     }
     valid.map(MediaId::anilist_staff)
+}
+
+/// The [`ExternalIds`] of an AniList media entry: its AniList and MyAnimeList
+/// ids, each `None` when it is absent or not valid (zero or negative).
+pub(crate) fn external_ids(id: i32, id_mal: Option<i32>) -> ExternalIds {
+    let mut ids = ExternalIds::new();
+    ids.anilist = native_id(i64::from(id));
+    ids.mal = id_mal.map(i64::from).and_then(native_id);
+    ids
 }
 
 /// Convert an AniList fuzzy date into a [`PartialDate`], preserving exactly the

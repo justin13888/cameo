@@ -199,6 +199,12 @@ fn details_query_requests_the_next_airing_episode() {
     );
 }
 
+/// The details query asks for the MyAnimeList id the details carry.
+#[test]
+fn details_query_requests_the_mal_id() {
+    assert!(has_field(&query_fields(MEDIA_DETAILS), "idMal"));
+}
+
 /// Recommended media are requested with the same selection as the list
 /// queries, so they convert identically.
 #[test]
@@ -279,11 +285,11 @@ fn no_dead_queried_fields() {
         !has_season_field(&query_fields(MEDIA_DETAILS)),
         "details still requests season*"
     );
-    // `idMal` is only read by the external-id lookup, never by the list or
-    // detail conversions (`MEDIA_BY_MAL_ID` takes it as an argument only).
+    // `idMal` is read by the external-id lookup and the detail conversions,
+    // never by the list ones (`MEDIA_BY_MAL_ID` takes it as an argument only).
     for q in LIST_QUERIES
         .iter()
-        .chain([&MEDIA_DETAILS, &MEDIA_BY_MAL_ID])
+        .chain([&MEDIA_RECOMMENDATIONS, &MEDIA_BY_MAL_ID])
     {
         assert!(
             !has_field(&query_fields(q), "idMal"),

@@ -6,12 +6,12 @@
 //! another field (or wrote the wrong one) fails.
 
 use cameo::{
-    AlternativeTitle, Certification, Collection, Company, Creator, Gender, Genre, MediaId,
-    MovieStatus, Network, PartialDate, SeriesStatus, SeriesType, TitleKind, UnifiedCastCredit,
-    UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedEpisodeAiring, UnifiedMovie,
-    UnifiedMovieDetails, UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason,
-    UnifiedSeasonDetails, UnifiedStreamingService, UnifiedTvShow, UnifiedTvShowDetails,
-    UnifiedWatchProviderEntry, UnifiedWatchProviders,
+    AlternativeTitle, Certification, Collection, Company, Creator, ExternalIds, Gender, Genre,
+    MediaId, MovieStatus, Network, PartialDate, SeriesStatus, SeriesType, TitleKind,
+    UnifiedCastCredit, UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedEpisodeAiring,
+    UnifiedMovie, UnifiedMovieDetails, UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult,
+    UnifiedSeason, UnifiedSeasonDetails, UnifiedStreamingService, UnifiedTvShow,
+    UnifiedTvShowDetails, UnifiedWatchProviderEntry, UnifiedWatchProviders,
 };
 
 /// `base.setter(args)` equals `base` with only `field` replaced by `value`.
@@ -117,6 +117,9 @@ fn unified_movie_details_defaults_and_setters() {
     assert_sets!(base(), with_collection(collection.clone()) => belongs_to_collection = Some(collection.clone()));
     let certs = vec![Certification::new("US", "R")];
     assert_sets!(base(), with_certifications(certs.clone()) => certifications = certs.clone());
+    assert_eq!(d.external_ids, ExternalIds::new());
+    let ids = ExternalIds::new().with_wikidata("Q1");
+    assert_sets!(base(), with_external_ids(ids.clone()) => external_ids = ids.clone());
 }
 
 #[test]
@@ -212,6 +215,9 @@ fn unified_tv_show_details_defaults_and_setters() {
     assert_sets!(base(), with_seasons(seasons.clone()) => seasons = seasons.clone());
     let certs = vec![Certification::new("US", "TV-MA")];
     assert_sets!(base(), with_certifications(certs.clone()) => certifications = certs.clone());
+    assert_eq!(d.external_ids, ExternalIds::new());
+    let ids = ExternalIds::new().with_tvdb(81189);
+    assert_sets!(base(), with_external_ids(ids.clone()) => external_ids = ids.clone());
 }
 
 #[test]

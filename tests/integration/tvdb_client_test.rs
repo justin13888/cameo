@@ -528,6 +528,7 @@ async fn series_details_convert_to_the_unified_model() {
     assert_eq!(ids.imdb.as_deref(), Some("tt0903747"));
     assert_eq!(ids.tmdb, Some(1396));
     assert_eq!(ids.tvdb, Some(81189));
+    assert_eq!(d.external_ids, ids, "the details carry the same ids");
 }
 
 #[tokio::test]
@@ -573,6 +574,7 @@ async fn movie_details_use_the_configured_language() {
     let ids = client.movie_external_ids(&MediaId::tvdb(12)).await.unwrap();
     assert_eq!(ids.imdb.as_deref(), Some("tt5311514"));
     assert_eq!(ids.tvdb, None, "a movie id is not a series id");
+    assert_eq!(d.external_ids, ids, "the details carry the same ids");
 }
 
 /// `record` with each top-level `(field, value)` overwritten.

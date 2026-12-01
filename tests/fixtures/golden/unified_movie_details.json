@@ -12,6 +12,14 @@
       "rating": "R"
     }
   ],
+  "external_ids": {
+    "anilist": null,
+    "imdb": "tt0137523",
+    "mal": null,
+    "tmdb": 550,
+    "tvdb": null,
+    "wikidata": "Q190050"
+  },
   "homepage": "https://example.com/fightclub",
   "imdb_id": "tt0137523",
   "movie": {

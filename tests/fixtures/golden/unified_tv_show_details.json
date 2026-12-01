@@ -16,6 +16,14 @@
     24,
     25
   ],
+  "external_ids": {
+    "anilist": 5114,
+    "imdb": null,
+    "mal": 5114,
+    "tmdb": null,
+    "tvdb": 85249,
+    "wikidata": null
+  },
   "homepage": "https://example.com/fmab",
   "in_production": false,
   "last_air_date": "2010",

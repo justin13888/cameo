@@ -224,10 +224,15 @@ async fn config_language_is_forwarded_to_detail_endpoints() {
     client.season_details(1396, 1).await.unwrap();
     client.episode_details(1396, 1, 1).await.unwrap();
 
-    assert_eq!(
-        sent_queries(&server).await,
-        vec![query(&[("language", "de-DE")]); 6]
-    );
+    // Title details also append `external_ids`, which their models carry.
+    let details = query(&[
+        ("append_to_response", "external_ids"),
+        ("language", "de-DE"),
+    ]);
+    let mut expected = vec![query(&[("language", "de-DE")]); 6];
+    expected[0] = details.clone();
+    expected[1] = details;
+    assert_eq!(sent_queries(&server).await, expected);
 }
 
 // ── Response shaping ──────────────────────────────────────────────────────────

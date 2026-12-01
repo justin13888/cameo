@@ -169,6 +169,9 @@ pub struct AniListMediaDetail {
     /// The next scheduled episode; `null` when none is scheduled.
     #[serde(rename = "nextAiringEpisode")]
     pub next_airing_episode: Option<AniListAiringSchedule>,
+    /// The MyAnimeList id; `null` when AniList knows none.
+    #[serde(rename = "idMal")]
+    pub id_mal: Option<i32>,
 }
 
 // ── Page response wrappers ────────────────────────────────────────────────────

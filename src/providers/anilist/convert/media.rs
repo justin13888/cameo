@@ -1,6 +1,6 @@
 //! AniList media → unified model conversions.
 
-use super::{Kind, classify, episode_airing, media_id, resolve_date};
+use super::{Kind, classify, episode_airing, external_ids, media_id, resolve_date};
 use crate::{
     providers::anilist::response::{AniListMedia, AniListMediaDetail, AniListTitle},
     unified::{
@@ -308,6 +308,7 @@ pub fn anilist_media_detail_to_movie_details(m: AniListMediaDetail) -> Option<Un
         belongs_to_collection: None,
         // AniList reports no per-country certifications.
         certifications: Vec::new(),
+        external_ids: external_ids(m.id, m.id_mal),
     })
 }
 
@@ -410,6 +411,7 @@ pub fn anilist_media_detail_to_tv_details(m: AniListMediaDetail) -> Option<Unifi
         next_episode_to_air: m.next_airing_episode.as_ref().and_then(episode_airing),
         // AniList reports no last-aired episode.
         last_episode_to_air: None,
+        external_ids: external_ids(m.id, m.id_mal),
     })
 }
 

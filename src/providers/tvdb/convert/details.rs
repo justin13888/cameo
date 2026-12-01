@@ -79,7 +79,8 @@ pub(crate) fn series_to_details(s: &TvdbSeries, language: &str) -> UnifiedTvShow
     let mut details = UnifiedTvShowDetails::new(show)
         .with_networks(networks(s))
         .with_seasons(seasons)
-        .with_number_of_seasons(u32::try_from(regular_seasons).unwrap_or(u32::MAX));
+        .with_number_of_seasons(u32::try_from(regular_seasons).unwrap_or(u32::MAX))
+        .with_external_ids(external_ids(&s.remote_ids).with_tvdb(s.id));
     if let Some(v) = s.average_runtime.filter(|&r| r > 0) {
         details = details.with_episode_run_time(vec![v]);
     }
@@ -217,8 +218,10 @@ pub(crate) fn movie_to_details(m: &TvdbMovie, language: &str) -> UnifiedMovieDet
             }
             out
         });
-    let imdb = external_ids(&m.remote_ids).imdb;
+    let ids = external_ids(&m.remote_ids);
+    let imdb = ids.imdb.clone();
     let mut details = UnifiedMovieDetails::new(movie)
+        .with_external_ids(ids)
         .with_production_companies(companies)
         .with_production_countries(
             m.production_countries

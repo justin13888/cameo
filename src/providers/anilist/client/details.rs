@@ -7,7 +7,8 @@ use crate::{
     providers::anilist::{
         convert::{
             Kind, anilist_media_detail_to_movie_details, anilist_media_detail_to_tv_details,
-            classify, credits::anilist_credits_to_unified, staff_detail_to_person_details,
+            classify, credits::anilist_credits_to_unified, external_ids,
+            staff_detail_to_person_details,
         },
         error::AniListError,
         query,
@@ -187,10 +188,7 @@ impl AniListClient {
             })
             .await?
             .ok_or(AniListError::NotFound)?;
-        let mut ids = ExternalIds::new();
-        ids.anilist = native_id(i64::from(media.id));
-        ids.mal = media.id_mal.map(i64::from).and_then(native_id);
-        Ok(ids)
+        Ok(external_ids(media.id, media.id_mal))
     }
 
     /// Find the anime with the given MyAnimeList ID.
