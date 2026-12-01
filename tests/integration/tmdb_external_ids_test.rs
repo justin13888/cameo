@@ -305,3 +305,40 @@ async fn find_by_mal_id_is_unsupported_without_a_request() {
     assert!(matches!(err, TmdbError::UnsupportedSource(_)), "{err:?}");
     assert!(server.received_requests().await.unwrap().is_empty());
 }
+
+// ── Live ──────────────────────────────────────────────────────────────────────
+
+#[cfg(feature = "live-tests")]
+fn live_client() -> TmdbClient {
+    let token = std::env::var("TMDB_API_TOKEN").expect("TMDB_API_TOKEN must be set for live tests");
+    TmdbClient::new(TmdbConfig::new(token).with_language("en-US")).unwrap()
+}
+
+/// The `external_ids` block TMDB embeds in movie details carries the ids its
+/// `/external_ids` endpoint returns.
+#[cfg(feature = "live-tests")]
+#[tokio::test]
+async fn live_movie_details_carry_the_external_ids() {
+    let c = live_client();
+    let details = c.movie_details(550).await.unwrap(); // Fight Club
+
+    assert!(details.external_ids.imdb.is_some());
+    assert!(details.external_ids.wikidata.is_some());
+    assert_eq!(
+        details.external_ids,
+        c.movie_external_ids(550).await.unwrap()
+    );
+}
+
+/// The `external_ids` block TMDB embeds in series details carries the ids its
+/// `/external_ids` endpoint returns.
+#[cfg(feature = "live-tests")]
+#[tokio::test]
+async fn live_tv_details_carry_the_external_ids() {
+    let c = live_client();
+    let details = c.tv_show_details(1396).await.unwrap(); // Breaking Bad
+
+    assert!(details.external_ids.imdb.is_some());
+    assert!(details.external_ids.tvdb.is_some());
+    assert_eq!(details.external_ids, c.tv_external_ids(1396).await.unwrap());
+}

@@ -125,8 +125,8 @@ change observable behaviour, say why in the pull request.
 | `episode_details` | — | ✓ | — | — |
 | `movie_watch_providers` | — | ✓ | ✓ (facade) | — |
 | `tv_watch_providers` | — | ✓ | — | — |
-| `movie_external_ids` | — | ✓ | — | — |
-| `tv_external_ids` | — | ✓ | ✓ (facade) | — |
+| `movie_external_ids` | — | ✓ | — | ✓ |
+| `tv_external_ids` | — | ✓ | ✓ (facade) | ✓ |
 | `find_by_external_id` | — | ✓ | ✓ (facade) | — |
 | `movie_genres` | — | ✓ | — | — |
 | `tv_show_genres` | — | ✓ | — | — |
