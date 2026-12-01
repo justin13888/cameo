@@ -7,7 +7,6 @@ license = "MIT OR Apache-2.0"
 authors = ["Justin Chung <20733699+justin13888@users.noreply.github.com>"]
 description = "Unified movie/TV show database SDK for Rust"
 repository = "https://github.com/justin13888/cameo"
-homepage = "https://github.com/justin13888/cameo"
 documentation = "https://docs.rs/cameo"
 readme = "README.md"
 keywords = ["tmdb", "anilist", "movies", "tv", "metadata"]
