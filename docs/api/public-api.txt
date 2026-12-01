@@ -6169,6 +6169,62 @@ pub fn cameo::unified::UnifiedEpisode::and<P, B, E>(self, P) -> tower_http::foll
 pub fn cameo::unified::UnifiedEpisode::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
 impl<T> tracing::instrument::Instrument for cameo::unified::UnifiedEpisode
 impl<T> tracing::instrument::WithSubscriber for cameo::unified::UnifiedEpisode
+#[non_exhaustive] pub struct cameo::unified::UnifiedEpisodeAiring
+pub cameo::unified::UnifiedEpisodeAiring::air_date: core::option::Option<cameo::PartialDate>
+pub cameo::unified::UnifiedEpisodeAiring::airing_at: core::option::Option<jiff::timestamp::Timestamp>
+pub cameo::unified::UnifiedEpisodeAiring::episode_number: u32
+pub cameo::unified::UnifiedEpisodeAiring::season_number: core::option::Option<u32>
+impl cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::new(u32) -> Self
+pub fn cameo::UnifiedEpisodeAiring::with_air_date(self, cameo::PartialDate) -> Self
+pub fn cameo::UnifiedEpisodeAiring::with_airing_at(self, jiff::timestamp::Timestamp) -> Self
+pub fn cameo::UnifiedEpisodeAiring::with_season_number(self, u32) -> Self
+impl core::clone::Clone for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::clone(&self) -> cameo::UnifiedEpisodeAiring
+impl core::cmp::PartialEq for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::eq(&self, &cameo::UnifiedEpisodeAiring) -> bool
+impl core::fmt::Debug for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for cameo::UnifiedEpisodeAiring
+impl serde_core::ser::Serialize for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for cameo::UnifiedEpisodeAiring
+impl core::marker::Send for cameo::UnifiedEpisodeAiring
+impl core::marker::Sync for cameo::UnifiedEpisodeAiring
+impl core::marker::Unpin for cameo::UnifiedEpisodeAiring
+impl core::marker::UnsafeUnpin for cameo::UnifiedEpisodeAiring
+impl core::panic::unwind_safe::RefUnwindSafe for cameo::UnifiedEpisodeAiring
+impl core::panic::unwind_safe::UnwindSafe for cameo::UnifiedEpisodeAiring
+impl<T, U> core::convert::Into<U> for cameo::UnifiedEpisodeAiring where U: core::convert::From<T>
+pub fn cameo::UnifiedEpisodeAiring::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for cameo::UnifiedEpisodeAiring where U: core::convert::Into<T>
+pub type cameo::UnifiedEpisodeAiring::Error = core::convert::Infallible
+pub fn cameo::UnifiedEpisodeAiring::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for cameo::UnifiedEpisodeAiring where U: core::convert::TryFrom<T>
+pub type cameo::UnifiedEpisodeAiring::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn cameo::UnifiedEpisodeAiring::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for cameo::UnifiedEpisodeAiring where T: core::clone::Clone
+pub type cameo::UnifiedEpisodeAiring::Owned = T
+pub fn cameo::UnifiedEpisodeAiring::clone_into(&self, &mut T)
+pub fn cameo::UnifiedEpisodeAiring::to_owned(&self) -> T
+impl<T> core::any::Any for cameo::UnifiedEpisodeAiring where T: 'static + ?core::marker::Sized
+pub fn cameo::UnifiedEpisodeAiring::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for cameo::UnifiedEpisodeAiring where T: ?core::marker::Sized
+pub fn cameo::UnifiedEpisodeAiring::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for cameo::UnifiedEpisodeAiring where T: ?core::marker::Sized
+pub fn cameo::UnifiedEpisodeAiring::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for cameo::UnifiedEpisodeAiring where T: core::clone::Clone
+pub unsafe fn cameo::UnifiedEpisodeAiring::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::from(T) -> T
+impl<T> serde_core::de::DeserializeOwned for cameo::UnifiedEpisodeAiring where T: for<'de> serde_core::de::Deserialize<'de>
+impl<T> tower_http::follow_redirect::policy::PolicyExt for cameo::UnifiedEpisodeAiring where T: ?core::marker::Sized
+pub fn cameo::UnifiedEpisodeAiring::and<P, B, E>(self, P) -> tower_http::follow_redirect::policy::and::And<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+pub fn cameo::UnifiedEpisodeAiring::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+impl<T> tracing::instrument::Instrument for cameo::UnifiedEpisodeAiring
+impl<T> tracing::instrument::WithSubscriber for cameo::UnifiedEpisodeAiring
 #[non_exhaustive] pub struct cameo::unified::UnifiedMovie
 pub cameo::unified::UnifiedMovie::adult: core::option::Option<bool>
 pub cameo::unified::UnifiedMovie::alternative_titles: alloc::vec::Vec<cameo::unified::AlternativeTitle>
@@ -6712,8 +6768,10 @@ pub cameo::unified::UnifiedTvShowDetails::episode_run_time: alloc::vec::Vec<u32>
 pub cameo::unified::UnifiedTvShowDetails::homepage: core::option::Option<alloc::string::String>
 pub cameo::unified::UnifiedTvShowDetails::in_production: core::option::Option<bool>
 pub cameo::unified::UnifiedTvShowDetails::last_air_date: core::option::Option<cameo::PartialDate>
+pub cameo::unified::UnifiedTvShowDetails::last_episode_to_air: core::option::Option<cameo::UnifiedEpisodeAiring>
 pub cameo::unified::UnifiedTvShowDetails::media_format: core::option::Option<alloc::string::String>
 pub cameo::unified::UnifiedTvShowDetails::networks: alloc::vec::Vec<cameo::unified::Network>
+pub cameo::unified::UnifiedTvShowDetails::next_episode_to_air: core::option::Option<cameo::UnifiedEpisodeAiring>
 pub cameo::unified::UnifiedTvShowDetails::number_of_episodes: core::option::Option<u32>
 pub cameo::unified::UnifiedTvShowDetails::number_of_seasons: core::option::Option<u32>
 pub cameo::unified::UnifiedTvShowDetails::production_companies: alloc::vec::Vec<cameo::unified::Company>
@@ -6732,8 +6790,10 @@ pub fn cameo::unified::UnifiedTvShowDetails::with_episode_run_time(self, alloc::
 pub fn cameo::unified::UnifiedTvShowDetails::with_homepage(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_in_production(self, bool) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_last_air_date(self, cameo::PartialDate) -> Self
+pub fn cameo::unified::UnifiedTvShowDetails::with_last_episode_to_air(self, cameo::UnifiedEpisodeAiring) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_media_format(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_networks(self, alloc::vec::Vec<cameo::unified::Network>) -> Self
+pub fn cameo::unified::UnifiedTvShowDetails::with_next_episode_to_air(self, cameo::UnifiedEpisodeAiring) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_number_of_episodes(self, u32) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_number_of_seasons(self, u32) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_production_companies(self, alloc::vec::Vec<cameo::unified::Company>) -> Self
@@ -10521,6 +10581,62 @@ pub fn cameo::unified::UnifiedEpisode::and<P, B, E>(self, P) -> tower_http::foll
 pub fn cameo::unified::UnifiedEpisode::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
 impl<T> tracing::instrument::Instrument for cameo::unified::UnifiedEpisode
 impl<T> tracing::instrument::WithSubscriber for cameo::unified::UnifiedEpisode
+#[non_exhaustive] pub struct cameo::UnifiedEpisodeAiring
+pub cameo::UnifiedEpisodeAiring::air_date: core::option::Option<cameo::PartialDate>
+pub cameo::UnifiedEpisodeAiring::airing_at: core::option::Option<jiff::timestamp::Timestamp>
+pub cameo::UnifiedEpisodeAiring::episode_number: u32
+pub cameo::UnifiedEpisodeAiring::season_number: core::option::Option<u32>
+impl cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::new(u32) -> Self
+pub fn cameo::UnifiedEpisodeAiring::with_air_date(self, cameo::PartialDate) -> Self
+pub fn cameo::UnifiedEpisodeAiring::with_airing_at(self, jiff::timestamp::Timestamp) -> Self
+pub fn cameo::UnifiedEpisodeAiring::with_season_number(self, u32) -> Self
+impl core::clone::Clone for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::clone(&self) -> cameo::UnifiedEpisodeAiring
+impl core::cmp::PartialEq for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::eq(&self, &cameo::UnifiedEpisodeAiring) -> bool
+impl core::fmt::Debug for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for cameo::UnifiedEpisodeAiring
+impl serde_core::ser::Serialize for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for cameo::UnifiedEpisodeAiring
+impl core::marker::Send for cameo::UnifiedEpisodeAiring
+impl core::marker::Sync for cameo::UnifiedEpisodeAiring
+impl core::marker::Unpin for cameo::UnifiedEpisodeAiring
+impl core::marker::UnsafeUnpin for cameo::UnifiedEpisodeAiring
+impl core::panic::unwind_safe::RefUnwindSafe for cameo::UnifiedEpisodeAiring
+impl core::panic::unwind_safe::UnwindSafe for cameo::UnifiedEpisodeAiring
+impl<T, U> core::convert::Into<U> for cameo::UnifiedEpisodeAiring where U: core::convert::From<T>
+pub fn cameo::UnifiedEpisodeAiring::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for cameo::UnifiedEpisodeAiring where U: core::convert::Into<T>
+pub type cameo::UnifiedEpisodeAiring::Error = core::convert::Infallible
+pub fn cameo::UnifiedEpisodeAiring::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for cameo::UnifiedEpisodeAiring where U: core::convert::TryFrom<T>
+pub type cameo::UnifiedEpisodeAiring::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn cameo::UnifiedEpisodeAiring::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for cameo::UnifiedEpisodeAiring where T: core::clone::Clone
+pub type cameo::UnifiedEpisodeAiring::Owned = T
+pub fn cameo::UnifiedEpisodeAiring::clone_into(&self, &mut T)
+pub fn cameo::UnifiedEpisodeAiring::to_owned(&self) -> T
+impl<T> core::any::Any for cameo::UnifiedEpisodeAiring where T: 'static + ?core::marker::Sized
+pub fn cameo::UnifiedEpisodeAiring::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for cameo::UnifiedEpisodeAiring where T: ?core::marker::Sized
+pub fn cameo::UnifiedEpisodeAiring::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for cameo::UnifiedEpisodeAiring where T: ?core::marker::Sized
+pub fn cameo::UnifiedEpisodeAiring::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for cameo::UnifiedEpisodeAiring where T: core::clone::Clone
+pub unsafe fn cameo::UnifiedEpisodeAiring::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for cameo::UnifiedEpisodeAiring
+pub fn cameo::UnifiedEpisodeAiring::from(T) -> T
+impl<T> serde_core::de::DeserializeOwned for cameo::UnifiedEpisodeAiring where T: for<'de> serde_core::de::Deserialize<'de>
+impl<T> tower_http::follow_redirect::policy::PolicyExt for cameo::UnifiedEpisodeAiring where T: ?core::marker::Sized
+pub fn cameo::UnifiedEpisodeAiring::and<P, B, E>(self, P) -> tower_http::follow_redirect::policy::and::And<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+pub fn cameo::UnifiedEpisodeAiring::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+impl<T> tracing::instrument::Instrument for cameo::UnifiedEpisodeAiring
+impl<T> tracing::instrument::WithSubscriber for cameo::UnifiedEpisodeAiring
 #[non_exhaustive] pub struct cameo::UnifiedMovie
 pub cameo::UnifiedMovie::adult: core::option::Option<bool>
 pub cameo::UnifiedMovie::alternative_titles: alloc::vec::Vec<cameo::unified::AlternativeTitle>
@@ -11064,8 +11180,10 @@ pub cameo::UnifiedTvShowDetails::episode_run_time: alloc::vec::Vec<u32>
 pub cameo::UnifiedTvShowDetails::homepage: core::option::Option<alloc::string::String>
 pub cameo::UnifiedTvShowDetails::in_production: core::option::Option<bool>
 pub cameo::UnifiedTvShowDetails::last_air_date: core::option::Option<cameo::PartialDate>
+pub cameo::UnifiedTvShowDetails::last_episode_to_air: core::option::Option<cameo::UnifiedEpisodeAiring>
 pub cameo::UnifiedTvShowDetails::media_format: core::option::Option<alloc::string::String>
 pub cameo::UnifiedTvShowDetails::networks: alloc::vec::Vec<cameo::unified::Network>
+pub cameo::UnifiedTvShowDetails::next_episode_to_air: core::option::Option<cameo::UnifiedEpisodeAiring>
 pub cameo::UnifiedTvShowDetails::number_of_episodes: core::option::Option<u32>
 pub cameo::UnifiedTvShowDetails::number_of_seasons: core::option::Option<u32>
 pub cameo::UnifiedTvShowDetails::production_companies: alloc::vec::Vec<cameo::unified::Company>
@@ -11084,8 +11202,10 @@ pub fn cameo::unified::UnifiedTvShowDetails::with_episode_run_time(self, alloc::
 pub fn cameo::unified::UnifiedTvShowDetails::with_homepage(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_in_production(self, bool) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_last_air_date(self, cameo::PartialDate) -> Self
+pub fn cameo::unified::UnifiedTvShowDetails::with_last_episode_to_air(self, cameo::UnifiedEpisodeAiring) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_media_format(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_networks(self, alloc::vec::Vec<cameo::unified::Network>) -> Self
+pub fn cameo::unified::UnifiedTvShowDetails::with_next_episode_to_air(self, cameo::UnifiedEpisodeAiring) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_number_of_episodes(self, u32) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_number_of_seasons(self, u32) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_production_companies(self, alloc::vec::Vec<cameo::unified::Company>) -> Self

@@ -14,7 +14,7 @@ pub use person::{
     Gender, UnifiedCastCredit, UnifiedCredits, UnifiedCrewCredit, UnifiedPerson,
     UnifiedPersonDetails,
 };
-pub use series::{SeriesStatus, SeriesType};
+pub use series::{SeriesStatus, SeriesType, UnifiedEpisodeAiring};
 
 /// A collection (franchise) a movie belongs to.
 #[non_exhaustive]
@@ -315,6 +315,10 @@ pub struct UnifiedTvShowDetails {
     /// them only when the `content_ratings` append is requested (see
     /// `TmdbClient::tv_show_details_with_append`).
     pub certifications: Vec<Certification>,
+    /// The next episode to air, if scheduled (TMDB and AniList only).
+    pub next_episode_to_air: Option<UnifiedEpisodeAiring>,
+    /// The last episode that aired (TMDB only).
+    pub last_episode_to_air: Option<UnifiedEpisodeAiring>,
 }
 
 /// Summary information about a single season of a TV show.

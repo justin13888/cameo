@@ -166,6 +166,38 @@ impl From<types::TvSeriesDetailsResponseSeasonsItem> for UnifiedSeason {
     }
 }
 
+/// Convert a TMDB episode-to-air block, or `None` when it has no valid episode
+/// number: an airing with no number names no episode.
+fn episode_airing(
+    e: types::TvSeriesDetailsResponseLastEpisodeToAir,
+) -> Option<UnifiedEpisodeAiring> {
+    Some(UnifiedEpisodeAiring {
+        episode_number: u32::try_from(e.episode_number.into_option()?).ok()?,
+        season_number: e
+            .season_number
+            .into_option()
+            .and_then(|n| u32::try_from(n).ok()),
+        air_date: resolve_date(&e.air_date),
+        // TMDB reports the date only.
+        airing_at: None,
+    })
+}
+
+/// Convert the `next_episode_to_air` block, which the spec leaves untyped but
+/// TMDB sends in the shape of `last_episode_to_air`. A block of any other
+/// shape is skipped (logged at `warn`) rather than failing the details.
+fn next_episode_airing(
+    block: types::TvSeriesDetailsResponseNextEpisodeToAir,
+) -> Option<UnifiedEpisodeAiring> {
+    serde_json::from_value::<Option<types::TvSeriesDetailsResponseLastEpisodeToAir>>(block)
+        .inspect_err(|error| {
+            tracing::warn!(%error, "tmdb: skipping a malformed next_episode_to_air");
+        })
+        .ok()
+        .flatten()
+        .and_then(episode_airing)
+}
+
 impl From<types::TvSeriesDetailsResponse> for UnifiedTvShowDetails {
     fn from(t: types::TvSeriesDetailsResponse) -> Self {
         let number_of_episodes = t.number_of_episodes.into_option().map(|n| n.max(0) as u32);
@@ -279,6 +311,8 @@ impl From<types::TvSeriesDetailsResponse> for UnifiedTvShowDetails {
             .into_iter()
             .map(Certification::from)
             .collect(),
+            next_episode_to_air: t.next_episode_to_air.and_then(next_episode_airing),
+            last_episode_to_air: t.last_episode_to_air.into_option().and_then(episode_airing),
         }
     }
 }

@@ -8,10 +8,10 @@
 use cameo::{
     AlternativeTitle, Certification, Collection, Company, Creator, Gender, Genre, MediaId,
     MovieStatus, Network, PartialDate, SeriesStatus, SeriesType, TitleKind, UnifiedCastCredit,
-    UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedMovie, UnifiedMovieDetails,
-    UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason, UnifiedSeasonDetails,
-    UnifiedStreamingService, UnifiedTvShow, UnifiedTvShowDetails, UnifiedWatchProviderEntry,
-    UnifiedWatchProviders,
+    UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedEpisodeAiring, UnifiedMovie,
+    UnifiedMovieDetails, UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason,
+    UnifiedSeasonDetails, UnifiedStreamingService, UnifiedTvShow, UnifiedTvShowDetails,
+    UnifiedWatchProviderEntry, UnifiedWatchProviders,
 };
 
 /// `base.setter(args)` equals `base` with only `field` replaced by `value`.
@@ -212,6 +212,28 @@ fn unified_tv_show_details_defaults_and_setters() {
     assert_sets!(base(), with_seasons(seasons.clone()) => seasons = seasons.clone());
     let certs = vec![Certification::new("US", "TV-MA")];
     assert_sets!(base(), with_certifications(certs.clone()) => certifications = certs.clone());
+}
+
+#[test]
+fn unified_episode_airing_defaults_and_setters() {
+    let airing = UnifiedEpisodeAiring::new(4);
+    assert_eq!(airing.episode_number, 4);
+    assert_eq!(airing.season_number, None);
+    assert_eq!(airing.air_date, None);
+    assert_eq!(airing.airing_at, None);
+
+    let base = || UnifiedEpisodeAiring::new(4);
+    let at = jiff::Timestamp::UNIX_EPOCH;
+    assert_sets!(base(), with_season_number(2) => season_number = Some(2));
+    assert_sets!(base(), with_air_date(date()) => air_date = Some(date()));
+    assert_sets!(base(), with_airing_at(at) => airing_at = Some(at));
+
+    let d = UnifiedTvShowDetails::new(show());
+    assert_eq!(d.next_episode_to_air, None);
+    assert_eq!(d.last_episode_to_air, None);
+    let details = || UnifiedTvShowDetails::new(show());
+    assert_sets!(details(), with_next_episode_to_air(base()) => next_episode_to_air = Some(base()));
+    assert_sets!(details(), with_last_episode_to_air(base()) => last_episode_to_air = Some(base()));
 }
 
 #[test]

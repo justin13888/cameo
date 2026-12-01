@@ -1,4 +1,7 @@
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
+
+use crate::unified::date::PartialDate;
 
 /// The release status of a TV series, unified across providers.
 ///
@@ -55,6 +58,21 @@ impl SeriesStatus {
             _ => SeriesStatus::Other(value.to_string()),
         }
     }
+}
+
+/// One airing of a show's episode: which episode, and when it airs or aired.
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct UnifiedEpisodeAiring {
+    /// Episode number: within its season on TMDB, within the whole entry on
+    /// AniList, which has no seasons.
+    pub episode_number: u32,
+    /// Season number (TMDB only; `0` is the Specials season).
+    pub season_number: Option<u32>,
+    /// Air date (TMDB only; AniList reports [`airing_at`](Self::airing_at)).
+    pub air_date: Option<PartialDate>,
+    /// Exact air time (AniList only).
+    pub airing_at: Option<Timestamp>,
 }
 
 /// The classification of a TV series, unified across providers.

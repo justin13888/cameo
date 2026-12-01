@@ -190,6 +190,15 @@ fn media_queries_request_all_title_variants() {
     }
 }
 
+/// The details query asks for the next scheduled episode and its air time.
+#[test]
+fn details_query_requests_the_next_airing_episode() {
+    assert_eq!(
+        field_tokens(block_of(MEDIA_DETAILS, "nextAiringEpisode")),
+        ["episode", "airingAt"]
+    );
+}
+
 /// Recommended media are requested with the same selection as the list
 /// queries, so they convert identically.
 #[test]

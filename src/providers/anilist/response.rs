@@ -89,6 +89,15 @@ pub struct AniListStudios {
     pub nodes: Vec<AniListStudio>,
 }
 
+/// An airing-schedule entry: an episode number and when it airs.
+#[derive(Debug, Deserialize)]
+pub struct AniListAiringSchedule {
+    pub episode: Option<i32>,
+    /// Air time in Unix seconds.
+    #[serde(rename = "airingAt")]
+    pub airing_at: Option<i64>,
+}
+
 /// Core AniList media entry (anime) — used in list/search results.
 #[derive(Debug, Deserialize)]
 pub struct AniListMedia {
@@ -157,6 +166,9 @@ pub struct AniListMediaDetail {
     pub is_adult: Option<bool>,
     /// Main production studios.
     pub studios: Option<AniListStudios>,
+    /// The next scheduled episode; `null` when none is scheduled.
+    #[serde(rename = "nextAiringEpisode")]
+    pub next_airing_episode: Option<AniListAiringSchedule>,
 }
 
 // ── Page response wrappers ────────────────────────────────────────────────────

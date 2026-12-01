@@ -1,7 +1,8 @@
-//! Builders for models shared across media kinds: [`AlternativeTitle`],
-//! [`Certification`], [`Company`] and [`UnifiedSearchResult`].
+//! Builders for the models other models embed or wrap: [`AlternativeTitle`],
+//! [`Certification`], [`Company`], [`UnifiedEpisodeAiring`] and
+//! [`UnifiedSearchResult`].
 
-use crate::unified::models::*;
+use crate::unified::{date::PartialDate, models::*};
 
 impl AlternativeTitle {
     /// Create an alternative title of the given kind with no language.
@@ -55,6 +56,34 @@ impl Company {
     /// Set the origin country.
     pub fn with_origin_country(mut self, value: impl Into<String>) -> Self {
         self.origin_country = Some(value.into());
+        self
+    }
+}
+
+impl UnifiedEpisodeAiring {
+    /// Create an airing of the given episode number.
+    pub fn new(episode_number: u32) -> Self {
+        Self {
+            episode_number,
+            season_number: None,
+            air_date: None,
+            airing_at: None,
+        }
+    }
+
+    /// Set the season number.
+    pub fn with_season_number(mut self, value: u32) -> Self {
+        self.season_number = Some(value);
+        self
+    }
+    /// Set the air date.
+    pub fn with_air_date(mut self, value: PartialDate) -> Self {
+        self.air_date = Some(value);
+        self
+    }
+    /// Set the exact air time.
+    pub fn with_airing_at(mut self, value: jiff::Timestamp) -> Self {
+        self.airing_at = Some(value);
         self
     }
 }
