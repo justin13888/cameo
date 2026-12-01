@@ -7,8 +7,8 @@ use cameo::{
     ProviderError, RateLimit, RetryPolicy,
     providers::tvdb::{TvdbClient, TvdbConfig, TvdbError, TvdbSearchType},
     unified::{
-        DetailProvider, ExternalIdProvider, Genre, MediaId, SearchProvider, SeasonProvider,
-        SeriesStatus, UnifiedSearchResult,
+        DetailProvider, ExternalIdProvider, Genre, MediaId, MovieStatus, SearchProvider,
+        SeasonProvider, SeriesStatus, UnifiedSearchResult,
     },
 };
 use serde_json::{Value, json};
@@ -560,7 +560,8 @@ async fn movie_details_use_the_configured_language() {
         Some("https://img/movie-bg.jpg")
     );
     assert_eq!(d.runtime, Some(106));
-    assert_eq!(d.status.as_deref(), Some("Released"));
+    assert_eq!(d.status, Some(MovieStatus::Released));
+    assert_eq!(d.movie.status, d.status);
     assert_eq!(d.imdb_id.as_deref(), Some("tt5311514"));
     assert_eq!(d.budget, None, "a zero budget is unknown");
     assert_eq!(d.revenue, Some(380_000_000));

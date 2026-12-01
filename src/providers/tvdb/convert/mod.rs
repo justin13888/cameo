@@ -23,7 +23,7 @@ use crate::{
         external_ids::ExternalIds,
         genre::Genre,
         media_id::MediaId,
-        models::{AlternativeTitle, SeriesStatus, TitleKind},
+        models::{AlternativeTitle, MovieStatus, SeriesStatus, TitleKind},
     },
 };
 
@@ -102,6 +102,19 @@ pub(crate) fn series_status(name: &str) -> SeriesStatus {
         "ended" => SeriesStatus::Ended,
         "upcoming" => SeriesStatus::Planned,
         _ => SeriesStatus::Other(name.to_string()),
+    }
+}
+
+/// Map a TheTVDB movie status name (case-insensitive).
+///
+/// TheTVDB's `"Completed"` (made, not yet released) has no unified variant and
+/// stays in [`MovieStatus::Other`].
+pub(crate) fn movie_status(name: &str) -> MovieStatus {
+    match name.to_ascii_lowercase().as_str() {
+        "announced" | "pre-production" => MovieStatus::Planned,
+        "filming / post-production" => MovieStatus::InProduction,
+        "released" => MovieStatus::Released,
+        _ => MovieStatus::Other(name.to_string()),
     }
 }
 
@@ -301,6 +314,19 @@ mod tests {
             series_status("Paused"),
             SeriesStatus::Other("Paused".into())
         );
+    }
+
+    #[test]
+    fn movie_status_maps_every_known_value() {
+        for (raw, expected) in [
+            ("Announced", MovieStatus::Planned),
+            ("Pre-Production", MovieStatus::Planned),
+            ("Filming / Post-Production", MovieStatus::InProduction),
+            ("released", MovieStatus::Released),
+            ("Completed", MovieStatus::Other("Completed".into())),
+        ] {
+            assert_eq!(movie_status(raw), expected, "{raw}");
+        }
     }
 
     #[test]

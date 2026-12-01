@@ -6,10 +6,10 @@
 //! another field (or wrote the wrong one) fails.
 
 use cameo::{
-    AlternativeTitle, Certification, Collection, Company, Creator, Gender, Genre, MediaId, Network,
-    PartialDate, SeriesStatus, SeriesType, TitleKind, UnifiedCastCredit, UnifiedCredits,
-    UnifiedCrewCredit, UnifiedEpisode, UnifiedMovie, UnifiedMovieDetails, UnifiedPerson,
-    UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason, UnifiedSeasonDetails,
+    AlternativeTitle, Certification, Collection, Company, Creator, Gender, Genre, MediaId,
+    MovieStatus, Network, PartialDate, SeriesStatus, SeriesType, TitleKind, UnifiedCastCredit,
+    UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedMovie, UnifiedMovieDetails,
+    UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason, UnifiedSeasonDetails,
     UnifiedStreamingService, UnifiedTvShow, UnifiedTvShowDetails, UnifiedWatchProviderEntry,
     UnifiedWatchProviders,
 };
@@ -78,7 +78,7 @@ fn unified_movie_defaults_and_setters() {
     assert_sets!(movie(), with_original_language("en") => original_language = Some(s("en")));
     assert_sets!(movie(), with_adult(true) => adult = Some(true));
     assert_sets!(movie(), with_runtime(139) => runtime = Some(139));
-    assert_sets!(movie(), with_status("Released") => status = Some(s("Released")));
+    assert_sets!(movie(), with_status(MovieStatus::Released) => status = Some(MovieStatus::Released));
 }
 
 #[test]
@@ -105,7 +105,7 @@ fn unified_movie_details_defaults_and_setters() {
     assert_sets!(base(), with_tagline("t") => tagline = Some(s("t")));
     // The details-level runtime/status are their own fields, not the movie's.
     assert_sets!(base(), with_runtime(139) => runtime = Some(139));
-    assert_sets!(base(), with_status("Released") => status = Some(s("Released")));
+    assert_sets!(base(), with_status(MovieStatus::Released) => status = Some(MovieStatus::Released));
     assert_sets!(base(), with_budget(1) => budget = Some(1));
     assert_sets!(base(), with_revenue(2) => revenue = Some(2));
     assert_sets!(base(), with_homepage("h") => homepage = Some(s("h")));

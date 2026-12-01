@@ -140,7 +140,7 @@ pub use unified::{
     AlternativeTitle, CameoClient, CameoClientBuilder, CameoClientError, Capability, Certification,
     Collection, Company, Creator, CreditsProvider, DetailProvider, DiscoveryProvider, ExternalId,
     ExternalIdProvider, ExternalIds, ExternalMatch, ExternalSource, Gender, Genre, MatchKind,
-    MediaId, MediaProvider, NativeId, Network, ParseDateError, PartialDate, Provider,
+    MediaId, MediaProvider, MovieStatus, NativeId, Network, ParseDateError, PartialDate, Provider,
     RecommendationProvider, SearchProvider, SeasonProvider, SeriesStatus, SeriesType, TitleKind,
     UnifiedCastCredit, UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedMovie,
     UnifiedMovieDetails, UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason,

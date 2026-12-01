@@ -4578,6 +4578,67 @@ pub fn cameo::unified::MediaIdParseError::and<P, B, E>(self, P) -> tower_http::f
 pub fn cameo::unified::MediaIdParseError::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
 impl<T> tracing::instrument::Instrument for cameo::unified::MediaIdParseError
 impl<T> tracing::instrument::WithSubscriber for cameo::unified::MediaIdParseError
+#[non_exhaustive] pub enum cameo::unified::MovieStatus
+pub cameo::unified::MovieStatus::Cancelled
+pub cameo::unified::MovieStatus::InProduction
+pub cameo::unified::MovieStatus::Other(alloc::string::String)
+pub cameo::unified::MovieStatus::Planned
+pub cameo::unified::MovieStatus::PostProduction
+pub cameo::unified::MovieStatus::Released
+pub cameo::unified::MovieStatus::Rumored
+impl core::clone::Clone for cameo::MovieStatus
+pub fn cameo::MovieStatus::clone(&self) -> cameo::MovieStatus
+impl core::cmp::Eq for cameo::MovieStatus
+impl core::cmp::PartialEq for cameo::MovieStatus
+pub fn cameo::MovieStatus::eq(&self, &cameo::MovieStatus) -> bool
+impl core::fmt::Debug for cameo::MovieStatus
+pub fn cameo::MovieStatus::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for cameo::MovieStatus
+pub fn cameo::MovieStatus::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for cameo::MovieStatus
+impl serde_core::ser::Serialize for cameo::MovieStatus
+pub fn cameo::MovieStatus::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for cameo::MovieStatus
+pub fn cameo::MovieStatus::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for cameo::MovieStatus
+impl core::marker::Send for cameo::MovieStatus
+impl core::marker::Sync for cameo::MovieStatus
+impl core::marker::Unpin for cameo::MovieStatus
+impl core::marker::UnsafeUnpin for cameo::MovieStatus
+impl core::panic::unwind_safe::RefUnwindSafe for cameo::MovieStatus
+impl core::panic::unwind_safe::UnwindSafe for cameo::MovieStatus
+impl<Q, K> equivalent::Equivalent<K> for cameo::MovieStatus where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
+pub fn cameo::MovieStatus::equivalent(&self, &K) -> bool
+impl<Q, K> hashbrown::Equivalent<K> for cameo::MovieStatus where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
+pub fn cameo::MovieStatus::equivalent(&self, &K) -> bool
+impl<T, U> core::convert::Into<U> for cameo::MovieStatus where U: core::convert::From<T>
+pub fn cameo::MovieStatus::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for cameo::MovieStatus where U: core::convert::Into<T>
+pub type cameo::MovieStatus::Error = core::convert::Infallible
+pub fn cameo::MovieStatus::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for cameo::MovieStatus where U: core::convert::TryFrom<T>
+pub type cameo::MovieStatus::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn cameo::MovieStatus::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for cameo::MovieStatus where T: core::clone::Clone
+pub type cameo::MovieStatus::Owned = T
+pub fn cameo::MovieStatus::clone_into(&self, &mut T)
+pub fn cameo::MovieStatus::to_owned(&self) -> T
+impl<T> core::any::Any for cameo::MovieStatus where T: 'static + ?core::marker::Sized
+pub fn cameo::MovieStatus::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for cameo::MovieStatus where T: ?core::marker::Sized
+pub fn cameo::MovieStatus::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for cameo::MovieStatus where T: ?core::marker::Sized
+pub fn cameo::MovieStatus::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for cameo::MovieStatus where T: core::clone::Clone
+pub unsafe fn cameo::MovieStatus::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for cameo::MovieStatus
+pub fn cameo::MovieStatus::from(T) -> T
+impl<T> serde_core::de::DeserializeOwned for cameo::MovieStatus where T: for<'de> serde_core::de::Deserialize<'de>
+impl<T> tower_http::follow_redirect::policy::PolicyExt for cameo::MovieStatus where T: ?core::marker::Sized
+pub fn cameo::MovieStatus::and<P, B, E>(self, P) -> tower_http::follow_redirect::policy::and::And<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+pub fn cameo::MovieStatus::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+impl<T> tracing::instrument::Instrument for cameo::MovieStatus
+impl<T> tracing::instrument::WithSubscriber for cameo::MovieStatus
 #[non_exhaustive] pub enum cameo::unified::NativeId
 pub cameo::unified::NativeId::Num(u64)
 pub cameo::unified::NativeId::Text(alloc::string::String)
@@ -6121,7 +6182,7 @@ pub cameo::unified::UnifiedMovie::poster_url: core::option::Option<alloc::string
 pub cameo::unified::UnifiedMovie::provider_id: cameo::MediaId
 pub cameo::unified::UnifiedMovie::release_date: core::option::Option<cameo::PartialDate>
 pub cameo::unified::UnifiedMovie::runtime: core::option::Option<u32>
-pub cameo::unified::UnifiedMovie::status: core::option::Option<alloc::string::String>
+pub cameo::unified::UnifiedMovie::status: core::option::Option<cameo::MovieStatus>
 pub cameo::unified::UnifiedMovie::title: alloc::string::String
 pub cameo::unified::UnifiedMovie::vote_average: core::option::Option<f64>
 pub cameo::unified::UnifiedMovie::vote_count: core::option::Option<u64>
@@ -6138,7 +6199,7 @@ pub fn cameo::unified::UnifiedMovie::with_popularity(self, f64) -> Self
 pub fn cameo::unified::UnifiedMovie::with_poster_url(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedMovie::with_release_date(self, cameo::PartialDate) -> Self
 pub fn cameo::unified::UnifiedMovie::with_runtime(self, u32) -> Self
-pub fn cameo::unified::UnifiedMovie::with_status(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn cameo::unified::UnifiedMovie::with_status(self, cameo::MovieStatus) -> Self
 pub fn cameo::unified::UnifiedMovie::with_vote_average(self, f64) -> Self
 pub fn cameo::unified::UnifiedMovie::with_vote_count(self, u64) -> Self
 impl core::clone::Clone for cameo::unified::UnifiedMovie
@@ -6199,7 +6260,7 @@ pub cameo::unified::UnifiedMovieDetails::production_countries: alloc::vec::Vec<a
 pub cameo::unified::UnifiedMovieDetails::revenue: core::option::Option<u64>
 pub cameo::unified::UnifiedMovieDetails::runtime: core::option::Option<u32>
 pub cameo::unified::UnifiedMovieDetails::spoken_languages: alloc::vec::Vec<alloc::string::String>
-pub cameo::unified::UnifiedMovieDetails::status: core::option::Option<alloc::string::String>
+pub cameo::unified::UnifiedMovieDetails::status: core::option::Option<cameo::MovieStatus>
 pub cameo::unified::UnifiedMovieDetails::tagline: core::option::Option<alloc::string::String>
 pub cameo::unified::UnifiedMovieDetails::video: core::option::Option<bool>
 impl cameo::unified::UnifiedMovieDetails
@@ -6214,7 +6275,7 @@ pub fn cameo::unified::UnifiedMovieDetails::with_production_countries(self, allo
 pub fn cameo::unified::UnifiedMovieDetails::with_revenue(self, u64) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_runtime(self, u32) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_spoken_languages(self, alloc::vec::Vec<alloc::string::String>) -> Self
-pub fn cameo::unified::UnifiedMovieDetails::with_status(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn cameo::unified::UnifiedMovieDetails::with_status(self, cameo::MovieStatus) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_tagline(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_video(self, bool) -> Self
 impl core::clone::Clone for cameo::unified::UnifiedMovieDetails
@@ -7630,6 +7691,67 @@ pub fn cameo::MediaType::and<P, B, E>(self, P) -> tower_http::follow_redirect::p
 pub fn cameo::MediaType::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
 impl<T> tracing::instrument::Instrument for cameo::MediaType
 impl<T> tracing::instrument::WithSubscriber for cameo::MediaType
+#[non_exhaustive] pub enum cameo::MovieStatus
+pub cameo::MovieStatus::Cancelled
+pub cameo::MovieStatus::InProduction
+pub cameo::MovieStatus::Other(alloc::string::String)
+pub cameo::MovieStatus::Planned
+pub cameo::MovieStatus::PostProduction
+pub cameo::MovieStatus::Released
+pub cameo::MovieStatus::Rumored
+impl core::clone::Clone for cameo::MovieStatus
+pub fn cameo::MovieStatus::clone(&self) -> cameo::MovieStatus
+impl core::cmp::Eq for cameo::MovieStatus
+impl core::cmp::PartialEq for cameo::MovieStatus
+pub fn cameo::MovieStatus::eq(&self, &cameo::MovieStatus) -> bool
+impl core::fmt::Debug for cameo::MovieStatus
+pub fn cameo::MovieStatus::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for cameo::MovieStatus
+pub fn cameo::MovieStatus::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for cameo::MovieStatus
+impl serde_core::ser::Serialize for cameo::MovieStatus
+pub fn cameo::MovieStatus::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+impl<'de> serde_core::de::Deserialize<'de> for cameo::MovieStatus
+pub fn cameo::MovieStatus::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for cameo::MovieStatus
+impl core::marker::Send for cameo::MovieStatus
+impl core::marker::Sync for cameo::MovieStatus
+impl core::marker::Unpin for cameo::MovieStatus
+impl core::marker::UnsafeUnpin for cameo::MovieStatus
+impl core::panic::unwind_safe::RefUnwindSafe for cameo::MovieStatus
+impl core::panic::unwind_safe::UnwindSafe for cameo::MovieStatus
+impl<Q, K> equivalent::Equivalent<K> for cameo::MovieStatus where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
+pub fn cameo::MovieStatus::equivalent(&self, &K) -> bool
+impl<Q, K> hashbrown::Equivalent<K> for cameo::MovieStatus where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
+pub fn cameo::MovieStatus::equivalent(&self, &K) -> bool
+impl<T, U> core::convert::Into<U> for cameo::MovieStatus where U: core::convert::From<T>
+pub fn cameo::MovieStatus::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for cameo::MovieStatus where U: core::convert::Into<T>
+pub type cameo::MovieStatus::Error = core::convert::Infallible
+pub fn cameo::MovieStatus::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for cameo::MovieStatus where U: core::convert::TryFrom<T>
+pub type cameo::MovieStatus::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn cameo::MovieStatus::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for cameo::MovieStatus where T: core::clone::Clone
+pub type cameo::MovieStatus::Owned = T
+pub fn cameo::MovieStatus::clone_into(&self, &mut T)
+pub fn cameo::MovieStatus::to_owned(&self) -> T
+impl<T> core::any::Any for cameo::MovieStatus where T: 'static + ?core::marker::Sized
+pub fn cameo::MovieStatus::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for cameo::MovieStatus where T: ?core::marker::Sized
+pub fn cameo::MovieStatus::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for cameo::MovieStatus where T: ?core::marker::Sized
+pub fn cameo::MovieStatus::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for cameo::MovieStatus where T: core::clone::Clone
+pub unsafe fn cameo::MovieStatus::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for cameo::MovieStatus
+pub fn cameo::MovieStatus::from(T) -> T
+impl<T> serde_core::de::DeserializeOwned for cameo::MovieStatus where T: for<'de> serde_core::de::Deserialize<'de>
+impl<T> tower_http::follow_redirect::policy::PolicyExt for cameo::MovieStatus where T: ?core::marker::Sized
+pub fn cameo::MovieStatus::and<P, B, E>(self, P) -> tower_http::follow_redirect::policy::and::And<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+pub fn cameo::MovieStatus::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+impl<T> tracing::instrument::Instrument for cameo::MovieStatus
+impl<T> tracing::instrument::WithSubscriber for cameo::MovieStatus
 #[non_exhaustive] pub enum cameo::NativeId
 pub cameo::NativeId::Num(u64)
 pub cameo::NativeId::Text(alloc::string::String)
@@ -10412,7 +10534,7 @@ pub cameo::UnifiedMovie::poster_url: core::option::Option<alloc::string::String>
 pub cameo::UnifiedMovie::provider_id: cameo::MediaId
 pub cameo::UnifiedMovie::release_date: core::option::Option<cameo::PartialDate>
 pub cameo::UnifiedMovie::runtime: core::option::Option<u32>
-pub cameo::UnifiedMovie::status: core::option::Option<alloc::string::String>
+pub cameo::UnifiedMovie::status: core::option::Option<cameo::MovieStatus>
 pub cameo::UnifiedMovie::title: alloc::string::String
 pub cameo::UnifiedMovie::vote_average: core::option::Option<f64>
 pub cameo::UnifiedMovie::vote_count: core::option::Option<u64>
@@ -10429,7 +10551,7 @@ pub fn cameo::unified::UnifiedMovie::with_popularity(self, f64) -> Self
 pub fn cameo::unified::UnifiedMovie::with_poster_url(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedMovie::with_release_date(self, cameo::PartialDate) -> Self
 pub fn cameo::unified::UnifiedMovie::with_runtime(self, u32) -> Self
-pub fn cameo::unified::UnifiedMovie::with_status(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn cameo::unified::UnifiedMovie::with_status(self, cameo::MovieStatus) -> Self
 pub fn cameo::unified::UnifiedMovie::with_vote_average(self, f64) -> Self
 pub fn cameo::unified::UnifiedMovie::with_vote_count(self, u64) -> Self
 impl core::clone::Clone for cameo::unified::UnifiedMovie
@@ -10490,7 +10612,7 @@ pub cameo::UnifiedMovieDetails::production_countries: alloc::vec::Vec<alloc::str
 pub cameo::UnifiedMovieDetails::revenue: core::option::Option<u64>
 pub cameo::UnifiedMovieDetails::runtime: core::option::Option<u32>
 pub cameo::UnifiedMovieDetails::spoken_languages: alloc::vec::Vec<alloc::string::String>
-pub cameo::UnifiedMovieDetails::status: core::option::Option<alloc::string::String>
+pub cameo::UnifiedMovieDetails::status: core::option::Option<cameo::MovieStatus>
 pub cameo::UnifiedMovieDetails::tagline: core::option::Option<alloc::string::String>
 pub cameo::UnifiedMovieDetails::video: core::option::Option<bool>
 impl cameo::unified::UnifiedMovieDetails
@@ -10505,7 +10627,7 @@ pub fn cameo::unified::UnifiedMovieDetails::with_production_countries(self, allo
 pub fn cameo::unified::UnifiedMovieDetails::with_revenue(self, u64) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_runtime(self, u32) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_spoken_languages(self, alloc::vec::Vec<alloc::string::String>) -> Self
-pub fn cameo::unified::UnifiedMovieDetails::with_status(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn cameo::unified::UnifiedMovieDetails::with_status(self, cameo::MovieStatus) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_tagline(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_video(self, bool) -> Self
 impl core::clone::Clone for cameo::unified::UnifiedMovieDetails

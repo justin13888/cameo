@@ -1,8 +1,8 @@
 //! TheTVDB series and movie records → unified details conversions.
 
 use super::{
-    alternative_titles, best_artwork, external_ids, iso639_1, non_blank, parse_date, record_genres,
-    series_status,
+    alternative_titles, best_artwork, external_ids, iso639_1, movie_status, non_blank, parse_date,
+    record_genres, series_status,
 };
 use crate::{
     providers::tvdb::response::{TvdbMovie, TvdbSeason, TvdbSeries},
@@ -193,8 +193,12 @@ pub(crate) fn movie_to_details(m: &TvdbMovie, language: &str) -> UnifiedMovieDet
     if let Some(v) = runtime {
         movie = movie.with_runtime(v);
     }
-    let status = m.status.as_ref().and_then(|s| non_blank(s.name.as_deref()));
-    if let Some(v) = status {
+    let status = m
+        .status
+        .as_ref()
+        .and_then(|s| non_blank(s.name.as_deref()))
+        .map(movie_status);
+    if let Some(v) = status.clone() {
         movie = movie.with_status(v);
     }
 

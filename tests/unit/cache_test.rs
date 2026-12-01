@@ -3,8 +3,8 @@
 use std::time::Duration;
 
 use cameo::{
-    MediaId, PartialDate, SeriesStatus, UnifiedMovie, UnifiedMovieDetails, UnifiedTvShow,
-    UnifiedTvShowDetails,
+    MediaId, MovieStatus, PartialDate, SeriesStatus, UnifiedMovie, UnifiedMovieDetails,
+    UnifiedTvShow, UnifiedTvShowDetails,
     cache::{CacheBackend, CacheKey, CacheTtlConfig, MediaType, SqliteCache},
 };
 
@@ -254,7 +254,7 @@ fn days_ago(n: i64) -> PartialDate {
     )
 }
 
-fn movie(release_date: Option<PartialDate>, status: Option<&str>) -> UnifiedMovieDetails {
+fn movie(release_date: Option<PartialDate>, status: Option<MovieStatus>) -> UnifiedMovieDetails {
     let mut base = UnifiedMovie::new(MediaId::tmdb(550), "Fight Club");
     if let Some(date) = release_date {
         base = base.with_release_date(date);
@@ -293,7 +293,7 @@ fn tv(
 fn movie_old_released_gets_long_ttl() {
     let cfg = CacheTtlConfig::default();
     let release = days_ago(1200); // ~3.3 years ago
-    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some("Released")));
+    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some(MovieStatus::Released)));
     assert_eq!(
         ttl, cfg.old_content_details_ttl,
         "old released movie should use old_content_details_ttl"
@@ -304,7 +304,7 @@ fn movie_old_released_gets_long_ttl() {
 fn movie_recent_gets_medium_ttl() {
     let cfg = CacheTtlConfig::default();
     let release = days_ago(60); // 2 months ago
-    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some("Released")));
+    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some(MovieStatus::Released)));
     assert_eq!(
         ttl, cfg.recent_content_details_ttl,
         "recently released movie should use recent_content_details_ttl"
@@ -314,17 +314,39 @@ fn movie_recent_gets_medium_ttl() {
 #[test]
 fn movie_in_production_gets_medium_ttl() {
     let cfg = CacheTtlConfig::default();
-    let ttl = cfg.movie_details_ttl(&movie(None, Some("In Production")));
-    assert_eq!(
-        ttl, cfg.recent_content_details_ttl,
-        "in-production movie should use recent_content_details_ttl"
-    );
+    for status in [
+        MovieStatus::Rumored,
+        MovieStatus::Planned,
+        MovieStatus::InProduction,
+        MovieStatus::PostProduction,
+    ] {
+        let ttl = cfg.movie_details_ttl(&movie(None, Some(status.clone())));
+        assert_eq!(
+            ttl, cfg.recent_content_details_ttl,
+            "{status:?} movie should use recent_content_details_ttl"
+        );
+    }
+}
+
+#[test]
+fn movie_cancelled_or_other_status_falls_back_to_details_ttl() {
+    let cfg = CacheTtlConfig::default();
+    for status in [
+        MovieStatus::Cancelled,
+        MovieStatus::Other("Released".to_string()),
+    ] {
+        let old = movie(Some(days_ago(1200)), Some(status.clone()));
+        assert_eq!(cfg.movie_details_ttl(&old), cfg.details, "{status:?}");
+    }
 }
 
 #[test]
 fn movie_post_production_gets_medium_ttl() {
     let cfg = CacheTtlConfig::default();
-    let ttl = cfg.movie_details_ttl(&movie(Some(days_ago(30)), Some("Post Production")));
+    let ttl = cfg.movie_details_ttl(&movie(
+        Some(days_ago(30)),
+        Some(MovieStatus::PostProduction),
+    ));
     assert_eq!(ttl, cfg.recent_content_details_ttl);
 }
 
@@ -341,7 +363,7 @@ fn movie_released_mid_range_falls_back_to_details_ttl() {
     let cfg = CacheTtlConfig::default();
     // 500 days ago: not "old" (>1095) and not "recent" (<180), status "Released"
     let release = days_ago(500);
-    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some("Released")));
+    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some(MovieStatus::Released)));
     assert_eq!(
         ttl, cfg.details,
         "mid-range released movie should fall back to details TTL"
@@ -479,7 +501,7 @@ fn movie_year_only_old_release_gets_long_ttl() {
     let cfg = CacheTtlConfig::default();
     // A year-only date ten years back counts as January 1st of that year.
     let release = PartialDate::from_year(this_year() - 10);
-    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some("FINISHED")));
+    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some(MovieStatus::Released)));
     assert_eq!(ttl, cfg.old_content_details_ttl);
 }
 
@@ -496,7 +518,7 @@ fn movie_year_month_counts_as_first_of_month() {
     let threshold = u32::try_from(days_to_start - 1).expect("positive threshold");
     let cfg = CacheTtlConfig::default().with_old_content_threshold_days(threshold);
     let year_month = PartialDate::year_month(first.year(), month).expect("valid month");
-    let ttl = cfg.movie_details_ttl(&movie(Some(year_month), Some("Released")));
+    let ttl = cfg.movie_details_ttl(&movie(Some(year_month), Some(MovieStatus::Released)));
     assert_eq!(ttl, cfg.old_content_details_ttl);
 }
 
@@ -504,7 +526,7 @@ fn movie_year_month_counts_as_first_of_month() {
 fn movie_impossible_day_counts_as_first_of_month() {
     let cfg = CacheTtlConfig::default();
     let release = PartialDate::ymd(this_year() - 10, 2, 30).expect("in-range components");
-    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some("Released")));
+    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some(MovieStatus::Released)));
     assert_eq!(ttl, cfg.old_content_details_ttl);
 }
 
@@ -513,7 +535,7 @@ fn movie_status_falls_back_to_base_movie_status() {
     let cfg = CacheTtlConfig::default();
     let base = UnifiedMovie::new(MediaId::tmdb(550), "Fight Club")
         .with_release_date(days_ago(2000))
-        .with_status("Released");
+        .with_status(MovieStatus::Released);
     let ttl = cfg.movie_details_ttl(&UnifiedMovieDetails::new(base));
     assert_eq!(ttl, cfg.old_content_details_ttl);
 }
@@ -592,7 +614,7 @@ fn movie_released_exactly_at_old_threshold_is_not_old() {
     let cfg = CacheTtlConfig::default();
     // "Old" means strictly more than the threshold's days ago.
     let release = days_ago(cfg.old_content_threshold_days as i64);
-    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some("Released")));
+    let ttl = cfg.movie_details_ttl(&movie(Some(release), Some(MovieStatus::Released)));
     assert_eq!(ttl, cfg.details);
 }
 

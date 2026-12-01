@@ -1,6 +1,6 @@
 //! TheTVDB search results → unified model conversions.
 
-use super::{genres, iso639_1, non_blank, parse_date, series_status, tvdb_media_id};
+use super::{genres, iso639_1, movie_status, non_blank, parse_date, series_status, tvdb_media_id};
 use crate::{
     providers::tvdb::response::TvdbSearchResult,
     unified::{
@@ -85,7 +85,7 @@ pub(crate) fn search_to_movie(r: &TvdbSearchResult, language: &str) -> Option<Un
         movie = movie.with_original_language(v);
     }
     if let Some(v) = non_blank(r.status.as_deref()) {
-        movie = movie.with_status(v);
+        movie = movie.with_status(movie_status(v));
     }
     Some(movie)
 }
@@ -142,7 +142,10 @@ mod tests {
     use super::*;
     use crate::{
         providers::tvdb::convert::tests::from_json,
-        unified::{genre::Genre, models::SeriesStatus},
+        unified::{
+            genre::Genre,
+            models::{MovieStatus, SeriesStatus},
+        },
     };
 
     #[test]
@@ -158,6 +161,18 @@ mod tests {
         assert!(search_to_result(&result("0", "series"), "eng").is_none());
         assert!(search_to_result(&result("0081189", "series"), "eng").is_none());
         assert!(search_to_result(&result("", "movie"), "eng").is_none());
+    }
+
+    #[test]
+    fn movie_search_maps_the_status_and_skips_a_blank_one() {
+        let status = |status: &str| {
+            let r: TvdbSearchResult = from_json(json!({
+                "tvdb_id": "12", "type": "movie", "name": "Name", "status": status
+            }));
+            search_to_movie(&r, "eng").expect("valid").status
+        };
+        assert_eq!(status("Announced"), Some(MovieStatus::Planned));
+        assert_eq!(status(" "), None);
     }
 
     #[test]

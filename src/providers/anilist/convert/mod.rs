@@ -164,7 +164,10 @@ mod tests {
     fn test_media_to_movie_runtime_and_status() {
         let movie = anilist_media_to_movie(make_media(1, "MOVIE")).expect("valid id");
         assert_eq!(movie.runtime, Some(24));
-        assert_eq!(movie.status.as_deref(), Some("FINISHED"));
+        assert_eq!(
+            movie.status,
+            Some(crate::unified::models::MovieStatus::Released)
+        );
     }
 
     #[test]

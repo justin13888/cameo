@@ -8,12 +8,12 @@
 //! schema version) deliberately.
 
 use cameo::{
-    AlternativeTitle, Certification, Collection, Company, Creator, Gender, Genre, MediaId, Network,
-    Page, PartialDate, SeriesStatus, SeriesType, TitleKind, UnifiedCastCredit, UnifiedCredits,
-    UnifiedCrewCredit, UnifiedEpisode, UnifiedMovie, UnifiedMovieDetails, UnifiedPerson,
-    UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason, UnifiedSeasonDetails,
-    UnifiedStreamingService, UnifiedTvShow, UnifiedTvShowDetails, UnifiedWatchProviderEntry,
-    UnifiedWatchProviders, UnknownGenre,
+    AlternativeTitle, Certification, Collection, Company, Creator, Gender, Genre, MediaId,
+    MovieStatus, Network, Page, PartialDate, SeriesStatus, SeriesType, TitleKind,
+    UnifiedCastCredit, UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedMovie,
+    UnifiedMovieDetails, UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason,
+    UnifiedSeasonDetails, UnifiedStreamingService, UnifiedTvShow, UnifiedTvShowDetails,
+    UnifiedWatchProviderEntry, UnifiedWatchProviders, UnknownGenre,
 };
 use serde::{Serialize, de::DeserializeOwned};
 
@@ -56,7 +56,7 @@ fn movie() -> UnifiedMovie {
         .with_original_language("en")
         .with_adult(false)
         .with_runtime(139)
-        .with_status("Released")
+        .with_status(MovieStatus::Released)
 }
 
 fn show() -> UnifiedTvShow {
@@ -98,7 +98,7 @@ fn movie_details_shape_is_pinned() {
         .with_runtime(139)
         .with_budget(63_000_000)
         .with_revenue(100_853_753)
-        .with_status("Released")
+        .with_status(MovieStatus::Released)
         .with_homepage("https://example.com/fightclub")
         .with_imdb_id("tt0137523")
         .with_production_companies(vec![
