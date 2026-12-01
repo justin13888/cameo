@@ -22145,6 +22145,15 @@
               "type": "string",
               "default": "en-US"
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
           }
         ],
         "responses": {
@@ -22222,6 +22231,15 @@
             "schema": {
               "type": "string",
               "default": "en-US"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
             }
           }
         ],

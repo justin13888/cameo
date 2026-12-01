@@ -39,6 +39,7 @@ impl TmdbClient {
         };
         let params = tmdb::TrendingMoviesParams {
             language: self.language(),
+            page: None,
         };
         let body = self
             .execute(|| self.inner.trending_movies(tw.clone(), params.clone()))
@@ -69,6 +70,7 @@ impl TmdbClient {
         };
         let params = tmdb::TrendingTvParams {
             language: self.language(),
+            page: None,
         };
         let body = self
             .execute(|| self.inner.trending_tv(tw.clone(), params.clone()))

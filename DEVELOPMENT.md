@@ -106,6 +106,7 @@ What it does:
    - points the empty movie-recommendations response at the similar-movies schema
    - declares the v4 token as an `http` bearer scheme (`v4_bearer`) and adds the v3 key as an `api_key` query scheme (`v3_api_key`); either satisfies every operation
    - declares the `append_to_response` blocks on the details schemas: `release_dates` and `external_ids` on `MovieDetailsResponse`, `content_ratings` and `external_ids` on `TvSeriesDetailsResponse`
+   - declares the `page` query parameter on the movie and TV trending lists, which TMDB honours but the spec omits
 3. Writes the result to `openapi/tmdb-api.json`
 
 The pipeline is fully deterministic and requires **no manual post-editing**: given the same upstream spec, re-running the script reproduces `openapi/tmdb-api.json` byte-for-byte.
@@ -221,7 +222,7 @@ These apply to types in `src/generated/` (auto-generated from `openapi/tmdb-api.
 | `PersonDetailsResponse.deathday` | `Option<serde_json::Value>` — TMDB returns null or a date string; parse as string if `Some` |
 | `PersonDetailsResponse.homepage` | `Option<serde_json::Value>` — same pattern as `deathday` |
 | TV season details `mongo_id` field | TMDB's `_id` (MongoDB ObjectId) is renamed to `mongo_id` by `scripts/tmdb-spec-patch.jq` to avoid a collision with the `id` field |
-| `trending_movies` / `trending_tv_shows` | No `page` parameter — these endpoints do not support pagination in the TMDB spec |
+| `trending_movies` / `trending_tv_shows` | The spec omits their `page` parameter, though TMDB pages both; `scripts/tmdb-spec-patch.jq` declares it |
 | Response fields are `Option<T>` | `scripts/tmdb-spec-patch.jq` drops the spec's property `default`s (`0`, `true`) and marks every optional response property nullable, so each field — scalar or array (`genre_ids`, `results`, `genres` are `Option<Vec<T>>`) — reads a missing key and an explicit `null` alike as `None`. spargen decodes a non-nullable optional field strictly and would reject the `null`. Conversions keep unified `Option` fields `None` when TMDB omits or nulls a value, read a missing list as empty, `TmdbClient` fills a missing details id from the requested id, and list/search items without an id are dropped |
 | Parameter types are aliases | spargen names every inline parameter schema by a hash (`Language80018710 = String`); they are plain type aliases, so `TmdbClient` passes `String`/`i32`/`bool` values directly |
 | Watch-provider `results` | `scripts/tmdb-spec-patch.jq` declares `results` on every `*WatchProvidersResponse` as a map of one shared `WatchProviderCountry` schema keyed by country code, instead of the spec's one property (and type) per listed country, so `*WatchProvidersResponseResults` is a flattened `BTreeMap<String, WatchProviderCountry>` (`additional`) and countries the spec omits are kept |
