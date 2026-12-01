@@ -180,6 +180,9 @@ impl AnimeSort {
 /// - With an explicit `formats` filter, the caller's formats are sent
 ///   **unchanged** by both terminal methods (the caller's choice wins), and
 ///   every returned entry is converted to the terminal's unified type.
+///   An entry of the other kind cannot be looked up as that type: its
+///   details are [`AniListError::NotFound`] (see
+///   [Ids](super::client::AniListClient#ids)).
 ///
 /// # Example
 ///

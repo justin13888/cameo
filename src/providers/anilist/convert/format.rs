@@ -36,6 +36,14 @@ pub(crate) fn classify(format: &str) -> Option<Kind> {
     }
 }
 
+/// Whether `format` is known to belong to a kind other than `wanted`.
+///
+/// An absent format, and one [`classify`] places in neither kind (e.g.
+/// `MUSIC`), contradicts no kind.
+pub(crate) fn is_other_kind(format: Option<&str>, wanted: Kind) -> bool {
+    format.and_then(classify).is_some_and(|kind| kind != wanted)
+}
+
 /// The `formatIn` variable for `formats`: a JSON array of their AniList names.
 pub(crate) fn format_in_value(formats: &[AnimeFormat]) -> Value {
     Value::Array(
@@ -67,6 +75,22 @@ mod tests {
         assert_eq!(classify(AnimeFormat::Music.as_str()), None);
         assert_eq!(classify("UNKNOWN"), None);
         assert_eq!(classify(""), None);
+    }
+
+    #[test]
+    fn only_a_format_of_the_other_kind_contradicts_the_wanted_one() {
+        for f in MOVIE_FORMATS {
+            assert!(!is_other_kind(Some(f.as_str()), Kind::Movie), "{f:?}");
+            assert!(is_other_kind(Some(f.as_str()), Kind::Tv), "{f:?}");
+        }
+        for f in TV_FORMATS {
+            assert!(is_other_kind(Some(f.as_str()), Kind::Movie), "{f:?}");
+            assert!(!is_other_kind(Some(f.as_str()), Kind::Tv), "{f:?}");
+        }
+        for format in [None, Some("MUSIC"), Some("UNKNOWN")] {
+            assert!(!is_other_kind(format, Kind::Movie), "{format:?}");
+            assert!(!is_other_kind(format, Kind::Tv), "{format:?}");
+        }
     }
 
     #[test]

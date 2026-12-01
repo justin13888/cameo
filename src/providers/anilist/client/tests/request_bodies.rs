@@ -120,7 +120,7 @@ async fn id_requests_send_only_the_id() {
         json!({ "id": 5 }),
     );
     assert_sends!(
-        details(),
+        json!({ "data": { "Media": media(5, "TV") } }),
         |c| c.tv_show_details(5),
         query::MEDIA_DETAILS,
         json!({ "id": 5 }),

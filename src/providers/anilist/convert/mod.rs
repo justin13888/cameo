@@ -6,7 +6,9 @@ pub(crate) mod media;
 mod page;
 pub(crate) mod person;
 
-pub(crate) use format::{Kind, MOVIE_FORMATS, TV_FORMATS, classify, format_in_value};
+pub(crate) use format::{
+    Kind, MOVIE_FORMATS, TV_FORMATS, classify, format_in_value, is_other_kind,
+};
 use jiff::Timestamp;
 pub(crate) use media::*;
 pub(crate) use page::{media_page, media_page_root, page_from, page_vars, recommendations_page};

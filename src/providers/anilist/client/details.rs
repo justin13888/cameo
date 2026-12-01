@@ -7,7 +7,7 @@ use crate::{
     providers::anilist::{
         convert::{
             Kind, anilist_media_detail_to_movie_details, anilist_media_detail_to_tv_details,
-            classify, credits::anilist_credits_to_unified, external_ids,
+            classify, credits::anilist_credits_to_unified, external_ids, is_other_kind,
             staff_detail_to_person_details,
         },
         error::AniListError,
@@ -38,13 +38,12 @@ impl AniListClient {
     /// Get full details for an anime movie by AniList ID.
     ///
     /// The result carries AniList's reported id, or `id` when the reported
-    /// one is not a valid AniList id. The format is not checked: an id naming
-    /// a TV series returns that series as movie details (see
-    /// [Ids](AniListClient#ids)).
+    /// one is not a valid AniList id.
     ///
     /// # Errors
     ///
-    /// [`AniListError::NotFound`] when no anime has this id, plus the
+    /// [`AniListError::NotFound`] when no anime has this id or it names
+    /// a TV series (see [Ids](AniListClient#ids)), plus the
     /// [usual request errors](AniListClient#errors).
     pub async fn movie_details(&self, id: i32) -> Result<UnifiedMovieDetails, AniListError> {
         let vars = json!({ "id": id });
@@ -53,6 +52,7 @@ impl AniListClient {
             .graphql(query::MEDIA_DETAILS, vars, |r: MediaDetailResponse| r.media)
             .await?
             .ok_or(AniListError::NotFound)?;
+        expect_kind(media.format.as_deref(), Kind::Movie)?;
         details_id(&mut media.id, id);
         anilist_media_detail_to_movie_details(media).ok_or(AniListError::NotFound)
     }
@@ -60,13 +60,12 @@ impl AniListClient {
     /// Get full details for an anime TV series by AniList ID.
     ///
     /// The result carries AniList's reported id, or `id` when the reported
-    /// one is not a valid AniList id. The format is not checked: an id naming
-    /// a movie returns that movie as TV show details (see
-    /// [Ids](AniListClient#ids)).
+    /// one is not a valid AniList id.
     ///
     /// # Errors
     ///
-    /// [`AniListError::NotFound`] when no anime has this id, plus the
+    /// [`AniListError::NotFound`] when no anime has this id or it names
+    /// a movie (see [Ids](AniListClient#ids)), plus the
     /// [usual request errors](AniListClient#errors).
     pub async fn tv_show_details(&self, id: i32) -> Result<UnifiedTvShowDetails, AniListError> {
         let vars = json!({ "id": id });
@@ -75,6 +74,7 @@ impl AniListClient {
             .graphql(query::MEDIA_DETAILS, vars, |r: MediaDetailResponse| r.media)
             .await?
             .ok_or(AniListError::NotFound)?;
+        expect_kind(media.format.as_deref(), Kind::Tv)?;
         details_id(&mut media.id, id);
         anilist_media_detail_to_tv_details(media).ok_or(AniListError::NotFound)
     }
@@ -226,6 +226,14 @@ impl AniListClient {
             })
         }))
     }
+}
+
+/// [`AniListError::NotFound`] when `format` is known to be of the other kind.
+fn expect_kind(format: Option<&str>, wanted: Kind) -> Result<(), AniListError> {
+    if is_other_kind(format, wanted) {
+        return Err(AniListError::NotFound);
+    }
+    Ok(())
 }
 
 /// The id a details response is converted under: the id AniList reported

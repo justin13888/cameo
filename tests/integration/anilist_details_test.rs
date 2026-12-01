@@ -290,6 +290,37 @@ async fn person_details_graphql_error_propagates() {
     assert!(matches!(err, AniListError::NotFound));
 }
 
+// ── Kind check ────────────────────────────────────────────────────────────────
+
+fn media_body(format: Option<&str>) -> serde_json::Value {
+    json!({ "data": { "Media": { "id": 7, "title": { "romaji": "Title" }, "format": format } } })
+}
+
+#[tokio::test]
+async fn movie_details_of_a_series_is_not_found() {
+    for format in ["TV", "TV_SHORT", "ONA", "OVA", "SPECIAL"] {
+        let (_server, client) = mock_client(media_body(Some(format))).await;
+        let err = client.movie_details(7).await.unwrap_err();
+        assert!(matches!(err, AniListError::NotFound), "{format}: {err:?}");
+    }
+}
+
+#[tokio::test]
+async fn tv_show_details_of_a_movie_is_not_found() {
+    let (_server, client) = mock_client(media_body(Some("MOVIE"))).await;
+    let err = client.tv_show_details(7).await.unwrap_err();
+    assert!(matches!(err, AniListError::NotFound), "{err:?}");
+}
+
+#[tokio::test]
+async fn details_of_an_unclassified_format_are_returned_as_either_kind() {
+    for format in [None, Some("MUSIC"), Some("SOME_NEW_FORMAT")] {
+        let (_server, client) = mock_client(media_body(format)).await;
+        client.movie_details(7).await.expect("movie details");
+        client.tv_show_details(7).await.expect("TV show details");
+    }
+}
+
 // ── Live tests (require real AniList network access) ──────────────────────────
 //
 // Kept to one test to stay well within AniList's rate limit.
@@ -314,6 +345,12 @@ async fn live_details_smoke() {
     assert_eq!(tv.show.provider_id, "anilist:16498");
     assert!(tv.external_ids.mal.is_some());
     assert!(!tv.show.name.is_empty());
+
+    tokio::time::sleep(delay).await;
+
+    // A series' id names no movie.
+    let err = c.movie_details(16498).await.unwrap_err();
+    assert!(matches!(err, AniListError::NotFound), "{err:?}");
 
     tokio::time::sleep(delay).await;
 

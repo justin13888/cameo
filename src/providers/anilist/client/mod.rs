@@ -33,11 +33,12 @@ mod tests;
 ///
 /// # Ids
 ///
-/// Id parameters are AniList's own `i32` media or staff ids. A details
-/// method fetches the media with that id whatever its format:
-/// [`movie_details`](Self::movie_details) on a TV series' id returns that
-/// series as movie details, and [`tv_show_details`](Self::tv_show_details) on
-/// a movie's id returns that movie as TV show details.
+/// Id parameters are AniList's own `i32` media or staff ids. Movies
+/// and series share one id space, so a details method checks the format:
+/// [`movie_details`](Self::movie_details) on a TV series' id, and
+/// [`tv_show_details`](Self::tv_show_details) on a movie's id, fail with
+/// [`AniListError::NotFound`]. Media whose format is absent, or neither a
+/// movie nor a TV format (e.g. `MUSIC`), is returned by both.
 ///
 /// # Pages
 ///
