@@ -1,6 +1,6 @@
 //! TheTVDB (v4) provider: series, movies, and episodes with absolute numbers.
 //!
-//! [`TvdbClient`](crate::providers::tvdb::TvdbClient) logs in with a project
+//! [`crate::providers::tvdb::TvdbClient`] logs in with a project
 //! API key (and optional subscriber PIN), keeps the bearer token, and renews
 //! it when TheTVDB answers `401`.
 
