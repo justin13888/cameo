@@ -327,6 +327,60 @@ fn search_tv_to_unified() {
     assert_eq!(unified.status, None);
 }
 
+/// Both episode-to-air blocks convert alike, and one that names no episode is
+/// dropped without failing the details.
+#[test]
+fn tv_details_convert_the_next_and_last_episode_to_air() {
+    use serde_json::{Value, json};
+
+    use crate::unified::models::UnifiedEpisodeAiring;
+
+    let convert = |next: Value, last: Value| {
+        let raw: types::TvSeriesDetailsResponse = serde_json::from_value(json!({
+            "id": 1399,
+            "next_episode_to_air": next,
+            "last_episode_to_air": last,
+        }))
+        .expect("details deserialize");
+        let details = UnifiedTvShowDetails::from(raw);
+        (details.next_episode_to_air, details.last_episode_to_air)
+    };
+    let airing = UnifiedEpisodeAiring::new;
+    let date = |d: &str| d.parse().expect("valid date");
+    let next = json!({
+        "id": 2, "name": "Next", "season_number": 2, "episode_number": 4,
+        "air_date": "2026-12-08", "runtime": null, "vote_average": 0.0
+    });
+    let last = json!({ "season_number": 0, "episode_number": 3, "air_date": "2026-12-01" });
+    let expected_next = airing(4)
+        .with_season_number(2)
+        .with_air_date(date("2026-12-08"));
+    let expected_last = airing(3)
+        .with_season_number(0)
+        .with_air_date(date("2026-12-01"));
+    assert_eq!(
+        convert(next, last),
+        (Some(expected_next), Some(expected_last))
+    );
+
+    let partial = json!({ "episode_number": 1, "season_number": -1, "air_date": "" });
+    assert_eq!(
+        convert(partial.clone(), partial),
+        (Some(airing(1)), Some(airing(1)))
+    );
+    for unnumbered in [
+        Value::Null,
+        json!({ "season_number": 1 }),
+        json!({ "episode_number": -1 }),
+    ] {
+        assert_eq!(convert(unnumbered.clone(), unnumbered), (None, None));
+    }
+    // `next_episode_to_air` is untyped in the spec, so any JSON reaches it.
+    for malformed in [json!("soon"), json!({ "episode_number": "four" })] {
+        assert_eq!(convert(malformed, Value::Null), (None, None));
+    }
+}
+
 /// TMDB details fill the embedded summary from the detail-level values
 /// (first listed episode run time).
 #[test]

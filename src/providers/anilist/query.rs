@@ -148,6 +148,7 @@ query MediaDetails($id: Int!) {
     studios(isMain: true) {
       nodes { name }
     }
+    nextAiringEpisode { episode airingAt }
   }
 }
 "#;

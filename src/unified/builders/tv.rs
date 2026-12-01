@@ -133,6 +133,8 @@ impl UnifiedTvShowDetails {
             production_countries: Vec::new(),
             seasons: Vec::new(),
             certifications: Vec::new(),
+            next_episode_to_air: None,
+            last_episode_to_air: None,
         }
     }
 
@@ -219,6 +221,16 @@ impl UnifiedTvShowDetails {
     /// Set the certifications (content ratings).
     pub fn with_certifications(mut self, value: Vec<Certification>) -> Self {
         self.certifications = value;
+        self
+    }
+    /// Set the next episode to air.
+    pub fn with_next_episode_to_air(mut self, value: UnifiedEpisodeAiring) -> Self {
+        self.next_episode_to_air = Some(value);
+        self
+    }
+    /// Set the last episode that aired.
+    pub fn with_last_episode_to_air(mut self, value: UnifiedEpisodeAiring) -> Self {
+        self.last_episode_to_air = Some(value);
         self
     }
 }

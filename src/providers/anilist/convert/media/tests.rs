@@ -37,6 +37,7 @@ fn make_detail(t: Option<AniListTitle>, synonyms: Option<Vec<String>>) -> AniLis
         country_of_origin: Some("JP".to_string()),
         is_adult: None,
         studios: None,
+        next_airing_episode: None,
     }
 }
 
@@ -81,6 +82,7 @@ fn make_list_fields_detail(format: &str) -> AniListMediaDetail {
         country_of_origin: None,
         is_adult: None,
         studios: None,
+        next_airing_episode: None,
     }
 }
 
@@ -192,6 +194,38 @@ fn invalid_media_id_skips_the_record() {
     }
     let movie = anilist_media_to_movie(make_media(1, Some("MOVIE"))).expect("valid id");
     assert_eq!(movie.provider_id, "anilist:1");
+}
+
+/// The next scheduled episode keeps its exact air time; an unusable air time
+/// is left unknown, and an unusable episode number drops the airing.
+#[test]
+fn tv_details_convert_the_next_airing_episode() {
+    use serde_json::{Value, json};
+
+    use crate::unified::models::UnifiedEpisodeAiring;
+
+    let next = |schedule: Value| {
+        let media: AniListMediaDetail =
+            serde_json::from_value(json!({ "id": 7, "nextAiringEpisode": schedule }))
+                .expect("media deserializes");
+        let details = anilist_media_detail_to_tv_details(media).expect("valid id");
+        assert_eq!(details.last_episode_to_air, None);
+        details.next_episode_to_air
+    };
+    let at = jiff::Timestamp::from_second(1_700_000_000).expect("valid time");
+    assert_eq!(
+        next(json!({ "episode": 5, "airingAt": 1_700_000_000 })),
+        Some(UnifiedEpisodeAiring::new(5).with_airing_at(at))
+    );
+    for unusable in [Value::Null, json!(i64::MAX)] {
+        assert_eq!(
+            next(json!({ "episode": 5, "airingAt": unusable })),
+            Some(UnifiedEpisodeAiring::new(5))
+        );
+    }
+    assert_eq!(next(json!({ "airingAt": 1_700_000_000 })), None);
+    assert_eq!(next(json!({ "episode": -1 })), None);
+    assert_eq!(next(Value::Null), None);
 }
 
 #[test]

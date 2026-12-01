@@ -10,10 +10,10 @@
 use cameo::{
     AlternativeTitle, Certification, Collection, Company, Creator, Gender, Genre, MediaId,
     MovieStatus, Network, Page, PartialDate, SeriesStatus, SeriesType, TitleKind,
-    UnifiedCastCredit, UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedMovie,
-    UnifiedMovieDetails, UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult, UnifiedSeason,
-    UnifiedSeasonDetails, UnifiedStreamingService, UnifiedTvShow, UnifiedTvShowDetails,
-    UnifiedWatchProviderEntry, UnifiedWatchProviders, UnknownGenre,
+    UnifiedCastCredit, UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedEpisodeAiring,
+    UnifiedMovie, UnifiedMovieDetails, UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult,
+    UnifiedSeason, UnifiedSeasonDetails, UnifiedStreamingService, UnifiedTvShow,
+    UnifiedTvShowDetails, UnifiedWatchProviderEntry, UnifiedWatchProviders, UnknownGenre,
 };
 use serde::{Serialize, de::DeserializeOwned};
 
@@ -158,7 +158,16 @@ fn tv_show_details_shape_is_pinned() {
                 .with_episode_count(64)
                 .with_poster_url("https://example.com/s1.jpg"),
         ])
-        .with_certifications(vec![Certification::new("JP", "PG-12")]);
+        .with_certifications(vec![Certification::new("JP", "PG-12")])
+        .with_next_episode_to_air(
+            UnifiedEpisodeAiring::new(65)
+                .with_airing_at(jiff::Timestamp::from_second(1_700_000_000).expect("valid time")),
+        )
+        .with_last_episode_to_air(
+            UnifiedEpisodeAiring::new(64)
+                .with_season_number(1)
+                .with_air_date(PartialDate::ymd(2010, 7, 4).expect("valid date")),
+        );
     assert_golden(
         &details,
         include_str!("../fixtures/golden/unified_tv_show_details.json"),

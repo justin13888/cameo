@@ -7,13 +7,16 @@ mod page;
 pub(crate) mod person;
 
 pub(crate) use format::{Kind, MOVIE_FORMATS, TV_FORMATS, classify, format_in_value};
+use jiff::Timestamp;
 pub(crate) use media::*;
 pub(crate) use page::{media_page, media_page_root, page_from, page_vars, recommendations_page};
 pub(crate) use person::*;
 
 use crate::{
-    providers::anilist::response::AniListDate,
-    unified::{conversions::native_id, date::PartialDate, media_id::MediaId},
+    providers::anilist::response::{AniListAiringSchedule, AniListDate},
+    unified::{
+        conversions::native_id, date::PartialDate, media_id::MediaId, models::UnifiedEpisodeAiring,
+    },
 };
 
 /// The [`MediaId`] of an AniList media entry, or `None` (logged at `warn`)
@@ -51,6 +54,21 @@ pub(super) fn resolve_date(date: &AniListDate) -> Option<PartialDate> {
         pair => pair,
     };
     PartialDate::new(year, month, day)
+}
+
+/// Convert an AniList airing-schedule entry.
+///
+/// Returns `None` when the episode number is absent or negative; an air time
+/// that is absent or out of range is left unknown.
+pub(super) fn episode_airing(airing: &AniListAiringSchedule) -> Option<UnifiedEpisodeAiring> {
+    Some(UnifiedEpisodeAiring {
+        episode_number: u32::try_from(airing.episode?).ok()?,
+        season_number: None,
+        air_date: None,
+        airing_at: airing
+            .airing_at
+            .and_then(|secs| Timestamp::from_second(secs).ok()),
+    })
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────

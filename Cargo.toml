@@ -62,7 +62,8 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 # Civil dates in the public API (`PartialDate`, the discover date filters) and
 # in the generated client's RFC 3339 `Date`. 1.0.1 is spargen 0.8.0's floor.
-jiff = { version = "1.0.1", default-features = false, features = ["std"] }
+# `serde` is for the timestamp in `UnifiedEpisodeAiring`.
+jiff = { version = "1.0.1", default-features = false, features = ["std", "serde"] }
 # Error handling
 thiserror = "2"
 # Logging

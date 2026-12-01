@@ -19,6 +19,12 @@
   "homepage": "https://example.com/fmab",
   "in_production": false,
   "last_air_date": "2010",
+  "last_episode_to_air": {
+    "air_date": "2010-07-04",
+    "airing_at": null,
+    "episode_number": 64,
+    "season_number": 1
+  },
   "media_format": "TV",
   "networks": [
     {
@@ -28,6 +34,12 @@
       "origin_country": "JP"
     }
   ],
+  "next_episode_to_air": {
+    "air_date": null,
+    "airing_at": "2023-11-14T22:13:20Z",
+    "episode_number": 65,
+    "season_number": null
+  },
   "number_of_episodes": 64,
   "number_of_seasons": 1,
   "production_companies": [
