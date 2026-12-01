@@ -300,9 +300,10 @@ async fn live_details_smoke() {
     let c = AniListClient::new(AniListConfig::new()).unwrap();
     let delay = tokio::time::Duration::from_millis(750);
 
-    // movie_details: AniList ID 1535 = "Your Name."
-    let movie = c.movie_details(1535).await.unwrap();
-    assert_eq!(movie.movie.provider_id, "anilist:1535");
+    // movie_details: AniList ID 21519 = "Your Name."
+    let movie = c.movie_details(21519).await.unwrap();
+    assert_eq!(movie.movie.provider_id, "anilist:21519");
+    assert!(movie.external_ids.mal.is_some());
     assert!(!movie.movie.title.is_empty());
     assert!(movie.movie.vote_average.is_some());
 
@@ -311,6 +312,7 @@ async fn live_details_smoke() {
     // tv_show_details: AniList ID 16498 = Attack on Titan
     let tv = c.tv_show_details(16498).await.unwrap();
     assert_eq!(tv.show.provider_id, "anilist:16498");
+    assert!(tv.external_ids.mal.is_some());
     assert!(!tv.show.name.is_empty());
 
     tokio::time::sleep(delay).await;
