@@ -6308,6 +6308,7 @@ impl<T> tracing::instrument::WithSubscriber for cameo::unified::UnifiedMovie
 pub cameo::unified::UnifiedMovieDetails::belongs_to_collection: core::option::Option<cameo::unified::Collection>
 pub cameo::unified::UnifiedMovieDetails::budget: core::option::Option<u64>
 pub cameo::unified::UnifiedMovieDetails::certifications: alloc::vec::Vec<cameo::unified::Certification>
+pub cameo::unified::UnifiedMovieDetails::external_ids: cameo::ExternalIds
 pub cameo::unified::UnifiedMovieDetails::homepage: core::option::Option<alloc::string::String>
 pub cameo::unified::UnifiedMovieDetails::imdb_id: core::option::Option<alloc::string::String>
 pub cameo::unified::UnifiedMovieDetails::movie: cameo::unified::UnifiedMovie
@@ -6324,6 +6325,7 @@ pub fn cameo::unified::UnifiedMovieDetails::new(cameo::unified::UnifiedMovie) ->
 pub fn cameo::unified::UnifiedMovieDetails::with_budget(self, u64) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_certifications(self, alloc::vec::Vec<cameo::unified::Certification>) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_collection(self, cameo::unified::Collection) -> Self
+pub fn cameo::unified::UnifiedMovieDetails::with_external_ids(self, cameo::ExternalIds) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_homepage(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_imdb_id(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_production_companies(self, alloc::vec::Vec<cameo::unified::Company>) -> Self
@@ -6765,6 +6767,7 @@ impl<T> tracing::instrument::WithSubscriber for cameo::unified::UnifiedTvShow
 pub cameo::unified::UnifiedTvShowDetails::certifications: alloc::vec::Vec<cameo::unified::Certification>
 pub cameo::unified::UnifiedTvShowDetails::created_by: alloc::vec::Vec<cameo::unified::Creator>
 pub cameo::unified::UnifiedTvShowDetails::episode_run_time: alloc::vec::Vec<u32>
+pub cameo::unified::UnifiedTvShowDetails::external_ids: cameo::ExternalIds
 pub cameo::unified::UnifiedTvShowDetails::homepage: core::option::Option<alloc::string::String>
 pub cameo::unified::UnifiedTvShowDetails::in_production: core::option::Option<bool>
 pub cameo::unified::UnifiedTvShowDetails::last_air_date: core::option::Option<cameo::PartialDate>
@@ -6787,6 +6790,7 @@ pub fn cameo::unified::UnifiedTvShowDetails::new(cameo::unified::UnifiedTvShow) 
 pub fn cameo::unified::UnifiedTvShowDetails::with_certifications(self, alloc::vec::Vec<cameo::unified::Certification>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_created_by(self, alloc::vec::Vec<cameo::unified::Creator>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_episode_run_time(self, alloc::vec::Vec<u32>) -> Self
+pub fn cameo::unified::UnifiedTvShowDetails::with_external_ids(self, cameo::ExternalIds) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_homepage(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_in_production(self, bool) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_last_air_date(self, cameo::PartialDate) -> Self
@@ -10720,6 +10724,7 @@ impl<T> tracing::instrument::WithSubscriber for cameo::unified::UnifiedMovie
 pub cameo::UnifiedMovieDetails::belongs_to_collection: core::option::Option<cameo::unified::Collection>
 pub cameo::UnifiedMovieDetails::budget: core::option::Option<u64>
 pub cameo::UnifiedMovieDetails::certifications: alloc::vec::Vec<cameo::unified::Certification>
+pub cameo::UnifiedMovieDetails::external_ids: cameo::ExternalIds
 pub cameo::UnifiedMovieDetails::homepage: core::option::Option<alloc::string::String>
 pub cameo::UnifiedMovieDetails::imdb_id: core::option::Option<alloc::string::String>
 pub cameo::UnifiedMovieDetails::movie: cameo::unified::UnifiedMovie
@@ -10736,6 +10741,7 @@ pub fn cameo::unified::UnifiedMovieDetails::new(cameo::unified::UnifiedMovie) ->
 pub fn cameo::unified::UnifiedMovieDetails::with_budget(self, u64) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_certifications(self, alloc::vec::Vec<cameo::unified::Certification>) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_collection(self, cameo::unified::Collection) -> Self
+pub fn cameo::unified::UnifiedMovieDetails::with_external_ids(self, cameo::ExternalIds) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_homepage(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_imdb_id(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedMovieDetails::with_production_companies(self, alloc::vec::Vec<cameo::unified::Company>) -> Self
@@ -11177,6 +11183,7 @@ impl<T> tracing::instrument::WithSubscriber for cameo::unified::UnifiedTvShow
 pub cameo::UnifiedTvShowDetails::certifications: alloc::vec::Vec<cameo::unified::Certification>
 pub cameo::UnifiedTvShowDetails::created_by: alloc::vec::Vec<cameo::unified::Creator>
 pub cameo::UnifiedTvShowDetails::episode_run_time: alloc::vec::Vec<u32>
+pub cameo::UnifiedTvShowDetails::external_ids: cameo::ExternalIds
 pub cameo::UnifiedTvShowDetails::homepage: core::option::Option<alloc::string::String>
 pub cameo::UnifiedTvShowDetails::in_production: core::option::Option<bool>
 pub cameo::UnifiedTvShowDetails::last_air_date: core::option::Option<cameo::PartialDate>
@@ -11199,6 +11206,7 @@ pub fn cameo::unified::UnifiedTvShowDetails::new(cameo::unified::UnifiedTvShow) 
 pub fn cameo::unified::UnifiedTvShowDetails::with_certifications(self, alloc::vec::Vec<cameo::unified::Certification>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_created_by(self, alloc::vec::Vec<cameo::unified::Creator>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_episode_run_time(self, alloc::vec::Vec<u32>) -> Self
+pub fn cameo::unified::UnifiedTvShowDetails::with_external_ids(self, cameo::ExternalIds) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_homepage(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_in_production(self, bool) -> Self
 pub fn cameo::unified::UnifiedTvShowDetails::with_last_air_date(self, cameo::PartialDate) -> Self

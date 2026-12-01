@@ -8,8 +8,8 @@
 //! schema version) deliberately.
 
 use cameo::{
-    AlternativeTitle, Certification, Collection, Company, Creator, Gender, Genre, MediaId,
-    MovieStatus, Network, Page, PartialDate, SeriesStatus, SeriesType, TitleKind,
+    AlternativeTitle, Certification, Collection, Company, Creator, ExternalIds, Gender, Genre,
+    MediaId, MovieStatus, Network, Page, PartialDate, SeriesStatus, SeriesType, TitleKind,
     UnifiedCastCredit, UnifiedCredits, UnifiedCrewCredit, UnifiedEpisode, UnifiedEpisodeAiring,
     UnifiedMovie, UnifiedMovieDetails, UnifiedPerson, UnifiedPersonDetails, UnifiedSearchResult,
     UnifiedSeason, UnifiedSeasonDetails, UnifiedStreamingService, UnifiedTvShow,
@@ -116,7 +116,13 @@ fn movie_details_shape_is_pinned() {
                 .with_poster_url("https://example.com/c-poster.jpg")
                 .with_backdrop_url("https://example.com/c-backdrop.jpg"),
         )
-        .with_certifications(vec![Certification::new("US", "R")]);
+        .with_certifications(vec![Certification::new("US", "R")])
+        .with_external_ids(
+            ExternalIds::new()
+                .with_tmdb(550)
+                .with_imdb("tt0137523")
+                .with_wikidata("Q190050"),
+        );
     assert_golden(
         &details,
         include_str!("../fixtures/golden/unified_movie_details.json"),
@@ -167,11 +173,37 @@ fn tv_show_details_shape_is_pinned() {
             UnifiedEpisodeAiring::new(64)
                 .with_season_number(1)
                 .with_air_date(PartialDate::ymd(2010, 7, 4).expect("valid date")),
+        )
+        .with_external_ids(
+            ExternalIds::new()
+                .with_anilist(5114)
+                .with_mal(5114)
+                .with_tvdb(85249),
         );
     assert_golden(
         &details,
         include_str!("../fixtures/golden/unified_tv_show_details.json"),
     );
+}
+
+/// Details serialized before `external_ids` existed still deserialize, with
+/// no ids.
+#[test]
+fn details_without_external_ids_deserialize() {
+    fn without_ids<T: Serialize + DeserializeOwned>(details: &T) -> T {
+        let mut value = serde_json::to_value(details).expect("details serialize");
+        let removed = value.as_object_mut().and_then(|o| o.remove("external_ids"));
+        assert!(removed.is_some(), "the field is always serialized");
+        serde_json::from_value(value).expect("details deserialize")
+    }
+    let ids = ExternalIds::new().with_tmdb(1);
+    let movie = UnifiedMovieDetails::new(movie());
+    let show = UnifiedTvShowDetails::new(show());
+    assert_eq!(
+        without_ids(&movie.clone().with_external_ids(ids.clone())),
+        movie
+    );
+    assert_eq!(without_ids(&show.clone().with_external_ids(ids)), show);
 }
 
 #[test]

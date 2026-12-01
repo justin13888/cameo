@@ -1,5 +1,5 @@
 use cameo::{
-    ExternalId, ExternalMatch, MediaId,
+    ExternalId, ExternalIds, ExternalMatch, MediaId,
     providers::tmdb::{TmdbClient, TmdbConfig, TmdbError},
 };
 use wiremock::{
@@ -56,6 +56,55 @@ async fn tv_external_ids_deserializes_response() {
     assert_eq!(ids.imdb.as_deref(), Some("tt0903747"));
     assert_eq!(ids.tvdb, Some(81189));
     assert_eq!(ids.wikidata.as_deref(), Some("Q1079"));
+}
+
+/// One details request, with the `external_ids` append, fills the details'
+/// `external_ids`; the embedded block carries no `id` of its own.
+#[tokio::test]
+async fn details_carry_the_appended_external_ids() {
+    let (server, client) = setup_mock_client().await;
+    for (route, body) in [
+        (
+            "/3/movie/550",
+            serde_json::json!({
+                "id": 550,
+                "external_ids": { "imdb_id": "tt0137523", "wikidata_id": "Q190050" }
+            }),
+        ),
+        (
+            "/3/tv/1396",
+            serde_json::json!({
+                "id": null,
+                "external_ids": {
+                    "imdb_id": "tt0903747", "tvdb_id": 81189, "wikidata_id": "Q1079"
+                }
+            }),
+        ),
+    ] {
+        Mock::given(method("GET"))
+            .and(path(route))
+            .and(query_param("append_to_response", "external_ids"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(body))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+
+    assert_eq!(
+        client.movie_details(550).await.unwrap().external_ids,
+        ExternalIds::new()
+            .with_tmdb(550)
+            .with_imdb("tt0137523")
+            .with_wikidata("Q190050")
+    );
+    assert_eq!(
+        client.tv_show_details(1396).await.unwrap().external_ids,
+        ExternalIds::new()
+            .with_tmdb(1396)
+            .with_imdb("tt0903747")
+            .with_tvdb(81189)
+            .with_wikidata("Q1079")
+    );
 }
 
 /// TMDB sends `null` for unknown numeric ids and `""` for unknown string ids;

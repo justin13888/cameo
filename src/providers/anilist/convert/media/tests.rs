@@ -38,6 +38,7 @@ fn make_detail(t: Option<AniListTitle>, synonyms: Option<Vec<String>>) -> AniLis
         is_adult: None,
         studios: None,
         next_airing_episode: None,
+        id_mal: None,
     }
 }
 
@@ -83,6 +84,7 @@ fn make_list_fields_detail(format: &str) -> AniListMediaDetail {
         is_adult: None,
         studios: None,
         next_airing_episode: None,
+        id_mal: None,
     }
 }
 
@@ -194,6 +196,30 @@ fn invalid_media_id_skips_the_record() {
     }
     let movie = anilist_media_to_movie(make_media(1, Some("MOVIE"))).expect("valid id");
     assert_eq!(movie.provider_id, "anilist:1");
+}
+
+/// Both detail conversions carry the AniList id and, when AniList sends a
+/// valid one, the MyAnimeList id.
+#[test]
+fn details_carry_the_external_ids() {
+    use serde_json::{Value, json};
+
+    use crate::unified::external_ids::ExternalIds;
+
+    let expect = |id_mal: Value, expected: ExternalIds| {
+        let media = || -> AniListMediaDetail {
+            serde_json::from_value(json!({ "id": 7, "idMal": id_mal })).expect("media deserializes")
+        };
+        let movie = anilist_media_detail_to_movie_details(media()).expect("valid id");
+        assert_eq!(movie.external_ids, expected);
+        let show = anilist_media_detail_to_tv_details(media()).expect("valid id");
+        assert_eq!(show.external_ids, expected);
+    };
+    let anilist = ExternalIds::new().with_anilist(7);
+    expect(json!(9), anilist.clone().with_mal(9));
+    for unknown in [Value::Null, json!(0), json!(-1)] {
+        expect(unknown, anilist.clone());
+    }
 }
 
 /// The next scheduled episode keeps its exact air time; an unusable air time

@@ -129,6 +129,7 @@ pub const MEDIA_DETAILS: &str = r#"
 query MediaDetails($id: Int!) {
   Media(id: $id, type: ANIME) {
     id
+    idMal
     title { romaji english native }
     synonyms
     description(asHtml: false)

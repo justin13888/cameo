@@ -1,8 +1,8 @@
 //! TMDB TV type → unified model conversions.
 
 use super::{
-    certifications, resolve_backdrop, resolve_date, resolve_logo, resolve_poster, resolve_still,
-    tmdb_media_id,
+    certifications, external_ids, resolve_backdrop, resolve_date, resolve_logo, resolve_poster,
+    resolve_still, tmdb_media_id,
 };
 use crate::{
     generated::tmdb::types,
@@ -313,6 +313,7 @@ impl From<types::TvSeriesDetailsResponse> for UnifiedTvShowDetails {
             .collect(),
             next_episode_to_air: t.next_episode_to_air.and_then(next_episode_airing),
             last_episode_to_air: t.last_episode_to_air.into_option().and_then(episode_airing),
+            external_ids: external_ids::tv_series_details_ids(t.id, t.external_ids),
         }
     }
 }

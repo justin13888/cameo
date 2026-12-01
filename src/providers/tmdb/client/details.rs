@@ -15,10 +15,18 @@ use crate::{
     },
 };
 
+/// The `append_to_response` list of the plain details requests: the block that
+/// fills the details' `external_ids`.
+const DETAILS_APPEND: &str = "external_ids";
+
 impl TmdbClient {
     // ── Details ──
 
     /// Get detailed information about a movie.
+    ///
+    /// The request appends `external_ids`, so
+    /// [`UnifiedMovieDetails::external_ids`] holds the same ids
+    /// [`movie_external_ids`](Self::movie_external_ids) returns.
     ///
     /// # Errors
     ///
@@ -29,8 +37,8 @@ impl TmdbClient {
     pub async fn movie_details(&self, movie_id: u64) -> Result<UnifiedMovieDetails, TmdbError> {
         let movie_id = wire_int(movie_id, "id")?;
         let params = tmdb::MovieDetailsParams {
+            append_to_response: Some(DETAILS_APPEND.to_owned()),
             language: self.language(),
-            ..Default::default()
         };
         let mut body = self
             .execute(|| self.inner.movie_details(movie_id, params.clone()))
@@ -42,11 +50,15 @@ impl TmdbClient {
 
     /// Get detailed information about a movie with appended responses.
     ///
-    /// `append` is TMDB's comma-separated `append_to_response` list. Including
-    /// `release_dates` fills [`UnifiedMovieDetails::certifications`] with one
-    /// certification per country, picked as
-    /// [`movie_certifications`](Self::movie_certifications) picks them; without
-    /// it that field stays empty. Other appended blocks are not read.
+    /// `append` is TMDB's comma-separated `append_to_response` list, sent as
+    /// given. Two of its blocks are read:
+    ///
+    /// - `release_dates` fills [`UnifiedMovieDetails::certifications`] with one
+    ///   certification per country, picked as
+    ///   [`movie_certifications`](Self::movie_certifications) picks them;
+    ///   without it that field stays empty.
+    /// - `external_ids` fills [`UnifiedMovieDetails::external_ids`]; without it
+    ///   that field holds only the TMDB and IMDb ids.
     ///
     /// # Errors
     ///
@@ -71,6 +83,10 @@ impl TmdbClient {
 
     /// Get detailed information about a TV series.
     ///
+    /// The request appends `external_ids`, so
+    /// [`UnifiedTvShowDetails::external_ids`] holds the same ids
+    /// [`tv_external_ids`](Self::tv_external_ids) returns.
+    ///
     /// # Errors
     ///
     /// [`TmdbError::Request`] when `series_id` is above `i32::MAX` (nothing is
@@ -80,8 +96,8 @@ impl TmdbClient {
     pub async fn tv_show_details(&self, series_id: u64) -> Result<UnifiedTvShowDetails, TmdbError> {
         let series_id = wire_int(series_id, "id")?;
         let params = tmdb::TvSeriesDetailsParams {
+            append_to_response: Some(DETAILS_APPEND.to_owned()),
             language: self.language(),
-            ..Default::default()
         };
         let mut body = self
             .execute(|| self.inner.tv_series_details(series_id, params.clone()))
@@ -92,11 +108,15 @@ impl TmdbClient {
 
     /// Get detailed information about a TV series with appended responses.
     ///
-    /// `append` is TMDB's comma-separated `append_to_response` list. Including
-    /// `content_ratings` fills [`UnifiedTvShowDetails::certifications`] with
-    /// the series' content ratings, kept as
-    /// [`tv_show_certifications`](Self::tv_show_certifications) keeps them;
-    /// without it that field stays empty. Other appended blocks are not read.
+    /// `append` is TMDB's comma-separated `append_to_response` list, sent as
+    /// given. Two of its blocks are read:
+    ///
+    /// - `content_ratings` fills [`UnifiedTvShowDetails::certifications`] with
+    ///   the series' content ratings, kept as
+    ///   [`tv_show_certifications`](Self::tv_show_certifications) keeps them;
+    ///   without it that field stays empty.
+    /// - `external_ids` fills [`UnifiedTvShowDetails::external_ids`]; without
+    ///   it that field holds only the TMDB id.
     ///
     /// # Errors
     ///

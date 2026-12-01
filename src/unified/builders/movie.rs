@@ -1,7 +1,9 @@
 //! Builders for the movie family: [`UnifiedMovie`], [`UnifiedMovieDetails`]
 //! and [`Collection`].
 
-use crate::unified::{date::PartialDate, genre::Genre, media_id::MediaId, models::*};
+use crate::unified::{
+    date::PartialDate, external_ids::ExternalIds, genre::Genre, media_id::MediaId, models::*,
+};
 
 impl UnifiedMovie {
     /// Create a movie with the required identity fields; all other fields
@@ -117,6 +119,7 @@ impl UnifiedMovieDetails {
             video: None,
             belongs_to_collection: None,
             certifications: Vec::new(),
+            external_ids: ExternalIds::new(),
         }
     }
 
@@ -183,6 +186,11 @@ impl UnifiedMovieDetails {
     /// Set the certifications (content ratings).
     pub fn with_certifications(mut self, value: Vec<Certification>) -> Self {
         self.certifications = value;
+        self
+    }
+    /// Set the external ids.
+    pub fn with_external_ids(mut self, value: ExternalIds) -> Self {
+        self.external_ids = value;
         self
     }
 }
