@@ -15,6 +15,8 @@ pub(crate) mod rate_limit;
 pub(crate) mod retry;
 
 #[cfg(any(feature = "tmdb", feature = "anilist", feature = "tvdb"))]
+pub use http::RedirectPolicy;
+#[cfg(any(feature = "tmdb", feature = "anilist", feature = "tvdb"))]
 pub use rate_limit::RateLimit;
 #[cfg(any(feature = "tmdb", feature = "anilist", feature = "tvdb"))]
 pub use retry::RetryPolicy;

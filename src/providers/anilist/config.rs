@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::providers::{rate_limit::RateLimit, retry::RetryPolicy};
+use crate::providers::{http::RedirectPolicy, rate_limit::RateLimit, retry::RetryPolicy};
 
 const DEFAULT_PER_PAGE: u32 = 20;
 
@@ -45,6 +45,10 @@ pub struct AniListConfig {
     /// Timeout for a complete request (connect through full response body).
     /// Defaults to 30s when `None`.
     pub request_timeout: Option<Duration>,
+    /// Which HTTP redirects the client follows. Defaults to
+    /// [`RedirectPolicy::SameOrigin`], so a redirect away from the base URL's
+    /// origin is not followed.
+    pub redirect_policy: RedirectPolicy,
 }
 
 impl Default for AniListConfig {
@@ -56,6 +60,7 @@ impl Default for AniListConfig {
             retry: RetryPolicy::default(),
             connect_timeout: None,
             request_timeout: None,
+            redirect_policy: RedirectPolicy::SameOrigin,
         }
     }
 }
@@ -118,6 +123,13 @@ impl AniListConfig {
     /// Override the total request timeout (default: 30s).
     pub fn with_request_timeout(mut self, timeout: Duration) -> Self {
         self.request_timeout = Some(timeout);
+        self
+    }
+
+    /// Set which HTTP redirects the client follows (default:
+    /// [`RedirectPolicy::SameOrigin`]).
+    pub fn with_redirect_policy(mut self, policy: RedirectPolicy) -> Self {
+        self.redirect_policy = policy;
         self
     }
 
@@ -184,6 +196,17 @@ mod tests {
         let cfg = AniListConfig::new().with_base_url("http://localhost:1234");
         assert_eq!(cfg.base_url, "http://localhost:1234");
         assert_eq!(cfg.per_page, AniListConfig::default().per_page);
+    }
+
+    #[test]
+    fn redirect_policy_defaults_to_same_origin_and_can_be_overridden() {
+        use crate::providers::http::RedirectPolicy;
+        assert_eq!(
+            AniListConfig::new().redirect_policy,
+            RedirectPolicy::SameOrigin
+        );
+        let cfg = AniListConfig::new().with_redirect_policy(RedirectPolicy::Any);
+        assert_eq!(cfg.redirect_policy, RedirectPolicy::Any);
     }
 
     #[test]

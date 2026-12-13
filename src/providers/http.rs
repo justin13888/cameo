@@ -1,6 +1,6 @@
 //! Shared HTTP helpers for provider clients.
 //!
-//! Centralizes the timeout and `User-Agent` defaults so every provider builds
+//! Centralizes the timeout, `User-Agent` and redirect defaults so every provider builds
 //! its `reqwest::Client` the same way, plus the `Retry-After` parsing and
 //! retryable-status classification both providers apply to responses. Without a total timeout a hung
 //! connection blocks the caller indefinitely, and some upstreams throttle
@@ -17,19 +17,69 @@ pub(crate) const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 /// The `User-Agent` header sent by all cameo provider clients (`cameo/<version>`).
 pub(crate) const USER_AGENT: &str = concat!("cameo/", env!("CARGO_PKG_VERSION"));
 
-/// Build a [`reqwest::Client`] with cameo's timeout and `User-Agent` defaults.
+/// The most redirect hops a provider client follows in one request chain.
+const MAX_REDIRECT_HOPS: usize = 10;
+
+/// Which HTTP redirects a provider client follows.
+///
+/// Set per provider through `with_redirect_policy` on `TmdbConfig`,
+/// `AniListConfig` and `TvdbConfig`. A redirect the policy refuses is not
+/// followed: the `3xx` response itself is returned, and surfaces as the
+/// provider's API error carrying that status.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum RedirectPolicy {
+    /// Follow no redirect.
+    None,
+    /// Follow up to 10 redirects, each only to the origin (scheme, host and
+    /// port) of the original request. The default: no provider API is known
+    /// to redirect, and this keeps a request from leaving the configured
+    /// base URL's host.
+    #[default]
+    SameOrigin,
+    /// Follow up to 10 redirects to any host (reqwest's own default, and
+    /// cameo's behavior before this setting existed).
+    Any,
+}
+
+impl RedirectPolicy {
+    /// The reqwest policy that implements this setting.
+    fn to_reqwest(self) -> reqwest::redirect::Policy {
+        match self {
+            RedirectPolicy::None => reqwest::redirect::Policy::none(),
+            RedirectPolicy::Any => reqwest::redirect::Policy::limited(MAX_REDIRECT_HOPS),
+            RedirectPolicy::SameOrigin => reqwest::redirect::Policy::custom(|attempt| {
+                // `previous()[0]` is the original request URL.
+                let same_origin = attempt
+                    .previous()
+                    .first()
+                    .is_some_and(|first| first.origin() == attempt.url().origin());
+                if same_origin {
+                    reqwest::redirect::Policy::limited(MAX_REDIRECT_HOPS).redirect(attempt)
+                } else {
+                    attempt.stop()
+                }
+            }),
+        }
+    }
+}
+
+/// Build a [`reqwest::Client`] with cameo's timeout, `User-Agent` and
+/// redirect defaults.
 ///
 /// `connect_timeout` / `request_timeout` override the defaults when `Some`.
 /// `default_headers` are attached to every request (used for TMDB bearer auth).
 pub(crate) fn build_client(
     connect_timeout: Option<Duration>,
     request_timeout: Option<Duration>,
+    redirect_policy: RedirectPolicy,
     default_headers: reqwest::header::HeaderMap,
 ) -> reqwest::Result<reqwest::Client> {
     reqwest::ClientBuilder::new()
         .user_agent(USER_AGENT)
         .connect_timeout(connect_timeout.unwrap_or(DEFAULT_CONNECT_TIMEOUT))
         .timeout(request_timeout.unwrap_or(DEFAULT_REQUEST_TIMEOUT))
+        .redirect(redirect_policy.to_reqwest())
         .default_headers(default_headers)
         .build()
 }

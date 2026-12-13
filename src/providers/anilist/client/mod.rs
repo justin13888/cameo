@@ -153,6 +153,7 @@ impl AniListClient {
         let http = http::build_client(
             config.connect_timeout,
             config.request_timeout,
+            config.redirect_policy,
             reqwest::header::HeaderMap::new(),
         )
         .map_err(AniListError::from_reqwest)?;
