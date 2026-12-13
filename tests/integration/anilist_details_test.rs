@@ -1,5 +1,5 @@
 use cameo::{
-    AlternativeTitle, TitleKind,
+    AlternativeTitle, DetailProvider, MatchKind, MediaId, ProviderError, TitleKind,
     providers::anilist::{AniListClient, AniListConfig, AniListError},
     unified::Genre,
 };
@@ -297,19 +297,63 @@ fn media_body(format: Option<&str>) -> serde_json::Value {
 }
 
 #[tokio::test]
-async fn movie_details_of_a_series_is_not_found() {
+async fn movie_details_of_a_series_is_wrong_kind() {
     for format in ["TV", "TV_SHORT", "ONA", "OVA", "SPECIAL"] {
         let (_server, client) = mock_client(media_body(Some(format))).await;
         let err = client.movie_details(7).await.unwrap_err();
-        assert!(matches!(err, AniListError::NotFound), "{format}: {err:?}");
+        assert!(
+            matches!(
+                err,
+                AniListError::WrongKind {
+                    actual: MatchKind::TvShow
+                }
+            ),
+            "{format}: {err:?}"
+        );
     }
 }
 
 #[tokio::test]
-async fn tv_show_details_of_a_movie_is_not_found() {
-    let (_server, client) = mock_client(media_body(Some("MOVIE"))).await;
+async fn tv_show_details_of_a_movie_is_wrong_kind() {
+    let (server, client) = mock_client(media_body(Some("MOVIE"))).await;
     let err = client.tv_show_details(7).await.unwrap_err();
-    assert!(matches!(err, AniListError::NotFound), "{err:?}");
+    assert!(
+        matches!(
+            err,
+            AniListError::WrongKind {
+                actual: MatchKind::Movie
+            }
+        ),
+        "{err:?}"
+    );
+    // The kind comes from the one details request: nothing is re-fetched.
+    assert_eq!(server.received_requests().await.unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn trait_details_of_the_other_kind_are_wrong_kind_not_not_found() {
+    let id = MediaId::anilist(7);
+    let (_server, client) = mock_client(media_body(Some("MOVIE"))).await;
+    let err = DetailProvider::tv_show_details(&client, &id)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        err,
+        ProviderError::WrongKind {
+            actual: MatchKind::Movie
+        }
+    );
+
+    let (_server, client) = mock_client(media_body(Some("TV"))).await;
+    let err = DetailProvider::movie_details(&client, &id)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        err,
+        ProviderError::WrongKind {
+            actual: MatchKind::TvShow
+        }
+    );
 }
 
 #[tokio::test]
@@ -348,9 +392,17 @@ async fn live_details_smoke() {
 
     tokio::time::sleep(delay).await;
 
-    // A series' id names no movie.
+    // A series' id names no movie: it is reported as the wrong kind.
     let err = c.movie_details(16498).await.unwrap_err();
-    assert!(matches!(err, AniListError::NotFound), "{err:?}");
+    assert!(
+        matches!(
+            err,
+            AniListError::WrongKind {
+                actual: MatchKind::TvShow
+            }
+        ),
+        "{err:?}"
+    );
 
     tokio::time::sleep(delay).await;
 

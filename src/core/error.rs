@@ -1,5 +1,7 @@
 use std::{fmt, sync::Arc, time::Duration};
 
+use crate::unified::MatchKind;
+
 /// The unified error type returned by provider trait implementations.
 ///
 /// Per ADR 0001, provider traits return this single concrete type (rather than a
@@ -29,6 +31,19 @@ pub enum ProviderError {
     /// The requested resource was not found.
     #[error("resource not found")]
     NotFound,
+
+    /// The id names a record of the other kind than the lookup asked for: a
+    /// movie lookup found a TV show, or a TV-show lookup found a movie.
+    ///
+    /// Distinct from [`NotFound`](Self::NotFound): the record exists, so a
+    /// caller holding a stale kind can re-key it to `actual` rather than
+    /// treat it as gone. Raised by providers whose movies and series share
+    /// one id space (AniList).
+    #[error("the id names a {}, not the requested kind", match_kind_name(*.actual))]
+    WrongKind {
+        /// The kind the record actually is.
+        actual: MatchKind,
+    },
 
     /// The provider does not support this operation.
     #[error("operation not supported by this provider")]
@@ -87,6 +102,14 @@ impl ProviderError {
             429 => ProviderError::RateLimited { retry_after },
             _ => ProviderError::Api { status, message },
         }
+    }
+}
+
+/// The lowercase name of `kind` used in error messages (`movie`, `TV show`).
+pub(crate) fn match_kind_name(kind: MatchKind) -> &'static str {
+    match kind {
+        MatchKind::Movie => "movie",
+        MatchKind::TvShow => "TV show",
     }
 }
 
@@ -258,6 +281,9 @@ mod tests {
     fn all_variants_construct() {
         let variants = [
             ProviderError::NotFound,
+            ProviderError::WrongKind {
+                actual: MatchKind::Movie,
+            },
             ProviderError::Unsupported,
             ProviderError::RateLimited {
                 retry_after: Some(Duration::from_secs(1)),
@@ -283,6 +309,18 @@ mod tests {
     fn every_variant_display_is_pinned() {
         let cases = [
             (ProviderError::NotFound, "resource not found"),
+            (
+                ProviderError::WrongKind {
+                    actual: MatchKind::Movie,
+                },
+                "the id names a movie, not the requested kind",
+            ),
+            (
+                ProviderError::WrongKind {
+                    actual: MatchKind::TvShow,
+                },
+                "the id names a TV show, not the requested kind",
+            ),
             (
                 ProviderError::Unsupported,
                 "operation not supported by this provider",

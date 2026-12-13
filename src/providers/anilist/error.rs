@@ -3,8 +3,9 @@ use std::time::Duration;
 use serde::Deserialize;
 
 use crate::{
-    core::error::{DecodeError, ProviderError, TransportError},
+    core::error::{DecodeError, ProviderError, TransportError, match_kind_name},
     providers::{http::is_retryable_status, retry::Retryable},
+    unified::MatchKind,
 };
 
 /// A source location within a GraphQL query where an error occurred.
@@ -98,6 +99,18 @@ pub enum AniListError {
     #[error("not found")]
     NotFound,
 
+    /// The id names an anime of the other kind than the method asked for:
+    /// `movie_details` on a TV series, `tv_show_details` on a movie, or a
+    /// provider-trait method naming one kind on an id of the other (see
+    /// [Ids](super::client::AniListClient#ids)). The record exists, so this
+    /// is distinct from [`NotFound`](Self::NotFound); a caller holding a stale
+    /// kind can re-key the id to `actual`. Not retryable.
+    #[error("the AniList id names a {}, not the requested kind", match_kind_name(*.actual))]
+    WrongKind {
+        /// The kind AniList's `format` places the anime in.
+        actual: MatchKind,
+    },
+
     /// A response reported a page number or total that does not fit the
     /// `u32` a [`Page`](crate::core::pagination::Page) carries (negative).
     ///
@@ -165,6 +178,7 @@ impl From<AniListError> for ProviderError {
                 ProviderError::InvalidInput(s)
             }
             AniListError::NotFound => ProviderError::NotFound,
+            AniListError::WrongKind { actual } => ProviderError::WrongKind { actual },
             AniListError::NoData => ProviderError::Other("no data returned".to_string()),
             e @ AniListError::PageOutOfRange { .. } => {
                 ProviderError::Deserialization(e.to_string())
@@ -275,6 +289,21 @@ mod tests {
             ProviderError::from(AniListError::NotFound),
             ProviderError::NotFound
         ));
+        for actual in [MatchKind::Movie, MatchKind::TvShow] {
+            let err = AniListError::WrongKind { actual };
+            assert!(!err.is_retryable(), "{actual:?}");
+            assert_eq!(
+                ProviderError::from(err),
+                ProviderError::WrongKind { actual }
+            );
+        }
+        assert_eq!(
+            AniListError::WrongKind {
+                actual: MatchKind::TvShow
+            }
+            .to_string(),
+            "the AniList id names a TV show, not the requested kind"
+        );
         match ProviderError::from(AniListError::NoData) {
             ProviderError::Other(m) => assert_eq!(m, "no data returned"),
             other => panic!("expected Other, got {other:?}"),

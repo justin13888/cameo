@@ -23,8 +23,9 @@
 //! - **Watch availability:** not implemented.
 //!
 //! Movies and series share one AniList id space, so every lookup here that
-//! names a kind fails with [`ProviderError::NotFound`] when `id` names the
-//! other one. The client's own kind-neutral methods
+//! names a kind fails with [`ProviderError::WrongKind`] naming the actual kind
+//! when `id` names the other one; a missing id is [`ProviderError::NotFound`].
+//! The client's own kind-neutral methods
 //! ([`AniListClient::media_credits`], [`AniListClient::external_ids`] and its
 //! recommendations) accept either.
 //!

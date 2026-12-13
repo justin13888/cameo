@@ -1,5 +1,5 @@
 use cameo::{
-    ExternalId, ExternalIdProvider, ExternalMatch, MediaId, ProviderError,
+    ExternalId, ExternalIdProvider, ExternalMatch, MatchKind, MediaId, ProviderError,
     providers::anilist::{AniListClient, AniListConfig, AniListError},
 };
 use serde_json::{Value, json};
@@ -106,11 +106,14 @@ async fn trait_external_ids_check_the_kind() {
         .await;
         let movie = client.movie_external_ids(&id).await;
         let tv = client.tv_external_ids(&id).await;
-        for (result, ok) in [(movie, movie_ok), (tv, tv_ok)] {
+        for (result, ok, other) in [
+            (movie, movie_ok, MatchKind::TvShow),
+            (tv, tv_ok, MatchKind::Movie),
+        ] {
             match result {
                 Ok(_) => assert!(ok, "{format}"),
                 Err(e) => assert!(
-                    !ok && matches!(e, ProviderError::NotFound),
+                    !ok && e == ProviderError::WrongKind { actual: other },
                     "{format}: {e:?}"
                 ),
             }

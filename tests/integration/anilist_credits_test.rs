@@ -1,5 +1,5 @@
 use cameo::{
-    CameoClient, CameoClientError, CreditsProvider, MediaId, ProviderError,
+    CameoClient, CameoClientError, CreditsProvider, MatchKind, MediaId, ProviderError,
     providers::anilist::{AniListClient, AniListConfig, AniListError},
 };
 use serde_json::{Value, json};
@@ -227,11 +227,14 @@ async fn trait_credits_check_the_kind() {
         let client = client(&server);
         let movie = CreditsProvider::movie_credits(&client, &id).await;
         let tv = CreditsProvider::tv_show_credits(&client, &id).await;
-        for (result, ok) in [(movie, movie_ok), (tv, tv_ok)] {
+        for (result, ok, other) in [
+            (movie, movie_ok, MatchKind::TvShow),
+            (tv, tv_ok, MatchKind::Movie),
+        ] {
             match result {
                 Ok(_) => assert!(ok, "{format}"),
                 Err(e) => assert!(
-                    !ok && matches!(e, ProviderError::NotFound),
+                    !ok && e == ProviderError::WrongKind { actual: other },
                     "{format}: {e:?}"
                 ),
             }
