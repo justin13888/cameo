@@ -33,7 +33,13 @@ mod tests;
 ///
 /// # Ids
 ///
-/// Id parameters are AniList's own `i32` media or staff ids. Movies
+/// Id parameters are AniList's own media or staff ids (or, for
+/// [`find_by_mal_id`](Self::find_by_mal_id), a MyAnimeList id), taken as
+/// `u64`: the type [`ExternalIds`](crate::unified::ExternalIds) and
+/// [`MediaId`](crate::unified::MediaId) carry, so an id one call returns can
+/// be passed to another unchanged. AniList's GraphQL `Int` is 32-bit, so an id
+/// above `i32::MAX` fails with [`AniListError::InvalidInput`] before anything
+/// is sent, rather than being wrapped or clamped. Movies
 /// and series share one id space, so a details method checks the format:
 /// [`movie_details`](Self::movie_details) on a TV series' id, and
 /// [`tv_show_details`](Self::tv_show_details) on a movie's id, fail with
@@ -66,6 +72,8 @@ mod tests;
 ///   response, [`AniListError::NoData`] when a successful response has no
 ///   data, and [`AniListError::PageOutOfRange`] when a paged response reports
 ///   a negative page number or total.
+/// * [`AniListError::InvalidInput`], for a method taking an id, when the id is
+///   above `i32::MAX` (see [Ids](#ids)); nothing is sent.
 ///
 /// A lookup by id whose record does not exist fails with
 /// [`AniListError::NotFound`], unlike TMDB, which reports a missing record as
@@ -83,7 +91,7 @@ mod tests;
 ///
 /// | | Inherent method | Trait method |
 /// |---|---|---|
-/// | Ids | native `i32` (e.g. `movie_details(1)`) | [`&MediaId`](crate::unified::MediaId) (e.g. `movie_details(&MediaId::anilist(1))`) |
+/// | Ids | native `u64` (e.g. `movie_details(1)`) | [`&MediaId`](crate::unified::MediaId) (e.g. `movie_details(&MediaId::anilist(1))`) |
 /// | Errors | [`AniListError`] | [`ProviderError`](crate::ProviderError) |
 ///
 /// Method-call syntax (`client.search_movies(..)`) always resolves to the
@@ -177,4 +185,22 @@ impl AniListClient {
         });
         (page_num, vars)
     }
+}
+
+/// Convert a caller's id to the `i32` AniList's GraphQL `Int` carries,
+/// without wrapping or clamping.
+///
+/// `what` names the parameter in the error message (e.g. `"id"`).
+///
+/// # Errors
+///
+/// [`AniListError::InvalidInput`] when `value` is above `i32::MAX`: AniList
+/// cannot represent it, so nothing is sent.
+fn wire_id(value: u64, what: &str) -> Result<i32, AniListError> {
+    i32::try_from(value).map_err(|_| {
+        AniListError::InvalidInput(format!(
+            "AniList {what} must be at most {}, got {value}",
+            i32::MAX
+        ))
+    })
 }

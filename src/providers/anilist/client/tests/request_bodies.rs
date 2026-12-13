@@ -169,11 +169,48 @@ async fn recommendation_and_credit_requests_send_their_paging() {
     );
 }
 
+/// Every id-taking method rejects an id above `i32::MAX` (GraphQL `Int`'s
+/// width) as `InvalidInput` before sending anything, rather than wrapping it.
 #[tokio::test]
-async fn a_negative_credits_id_is_not_found_without_a_request() {
+async fn an_out_of_range_id_is_invalid_input_without_a_request() {
     let server = serve(json_response(200, credits()), 0).await;
-    let err = client_for(&server).media_credits(-1).await.unwrap_err();
-    assert!(matches!(err, AniListError::NotFound), "got {err:?}");
+    let client = client_for(&server);
+    let too_big = u64::try_from(i32::MAX).expect("positive") + 1;
+    let errors = [
+        client.movie_details(too_big).await.map(drop).unwrap_err(),
+        client.tv_show_details(too_big).await.map(drop).unwrap_err(),
+        client.person_details(too_big).await.map(drop).unwrap_err(),
+        client.media_credits(too_big).await.map(drop).unwrap_err(),
+        client.external_ids(u64::MAX).await.map(drop).unwrap_err(),
+        client.find_by_mal_id(too_big).await.map(drop).unwrap_err(),
+        client
+            .movie_recommendations(too_big, None)
+            .await
+            .map(drop)
+            .unwrap_err(),
+        client
+            .tv_recommendations(too_big, None)
+            .await
+            .map(drop)
+            .unwrap_err(),
+    ];
+    for err in errors {
+        assert!(
+            matches!(&err, AniListError::InvalidInput(m) if m.contains("must be at most")),
+            "got {err:?}"
+        );
+    }
+}
+
+/// `i32::MAX` itself fits GraphQL's `Int` and is sent unchanged.
+#[tokio::test]
+async fn the_largest_representable_id_is_sent() {
+    assert_sends!(
+        ids("TV"),
+        |c| c.external_ids(u64::try_from(i32::MAX).expect("positive")),
+        query::MEDIA_EXTERNAL_IDS,
+        json!({ "id": i32::MAX }),
+    );
 }
 
 #[tokio::test]

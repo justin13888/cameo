@@ -39,8 +39,9 @@ unified models and map errors. `TmdbClient`'s inherent methods
 
 When an inherent method and a trait method share a name (`TmdbClient`'s
 `movie_details(u64)` and `DetailProvider::movie_details(&MediaId)`, for
-example; each provider's inherent methods take its own native id type, such as
-`i32` on `AniListClient`), method-call syntax picks the inherent one. Callers reach the trait
+example; each provider's inherent methods take its own native id type, `u64`
+on both `TmdbClient` and `AniListClient`, narrowed to the upstream wire width
+with a checked conversion), method-call syntax picks the inherent one. Callers reach the trait
 form fully qualified: `DetailProvider::movie_details(&client, &id)`.
 
 ## 3. Config contract

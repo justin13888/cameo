@@ -78,13 +78,14 @@ const STAFF_PREFIX: &str = "staff:";
 
 /// Extract the numeric AniList *media* id from a plain media id (`anilist:1`).
 ///
-/// Returns [`ProviderError::InvalidInput`] for an id from another provider, a
-/// namespaced id such as a staff id (`anilist:staff:95061`), or a number
-/// outside AniList's `i32` range.
-fn anilist_media_id(id: &MediaId) -> Result<i32, ProviderError> {
+/// Returns [`ProviderError::InvalidInput`] for an id from another provider or
+/// a namespaced id such as a staff id (`anilist:staff:95061`). A number
+/// outside AniList's `i32` range is rejected by the client method it is
+/// passed to, as [`AniListError::InvalidInput`](super::AniListError::InvalidInput).
+fn anilist_media_id(id: &MediaId) -> Result<u64, ProviderError> {
     require_anilist(id)?;
     match id.native() {
-        NativeId::Num(n) => to_i32(*n, id),
+        NativeId::Num(n) => Ok(*n),
         NativeId::Text(_) => Err(ProviderError::InvalidInput(format!(
             "expected an AniList media id (anilist:<n>), got {id}"
         ))),
@@ -95,9 +96,9 @@ fn anilist_media_id(id: &MediaId) -> Result<i32, ProviderError> {
 /// (`anilist:staff:95061`).
 ///
 /// Returns [`ProviderError::InvalidInput`] for an id from another provider, a
-/// plain media id (`anilist:1`), any other namespace, or a number outside
-/// AniList's `i32` range.
-fn anilist_staff_id(id: &MediaId) -> Result<i32, ProviderError> {
+/// plain media id (`anilist:1`), or any other namespace. A number outside
+/// AniList's `i32` range is rejected by the client method it is passed to.
+fn anilist_staff_id(id: &MediaId) -> Result<u64, ProviderError> {
     require_anilist(id)?;
     let numeric = match id.native() {
         NativeId::Text(s) => s
@@ -105,12 +106,11 @@ fn anilist_staff_id(id: &MediaId) -> Result<i32, ProviderError> {
             .and_then(|n| n.parse::<u64>().ok()),
         NativeId::Num(_) => None,
     };
-    let numeric = numeric.ok_or_else(|| {
+    numeric.ok_or_else(|| {
         ProviderError::InvalidInput(format!(
             "expected an AniList staff id (anilist:staff:<n>), got {id}"
         ))
-    })?;
-    to_i32(numeric, id)
+    })
 }
 
 /// Reject an id that does not belong to AniList.
@@ -122,12 +122,6 @@ fn require_anilist(id: &MediaId) -> Result<(), ProviderError> {
             "expected an anilist id, got {id}"
         )))
     }
-}
-
-/// Narrow a parsed AniList id to the `i32` AniList's API takes.
-fn to_i32(numeric: u64, id: &MediaId) -> Result<i32, ProviderError> {
-    i32::try_from(numeric)
-        .map_err(|_| ProviderError::InvalidInput(format!("AniList id out of range: {id}")))
 }
 
 #[async_trait]
@@ -270,7 +264,7 @@ impl ExternalIdProvider for AniListClient {
         }
         let mal_id = id
             .id
-            .parse::<i32>()
+            .parse::<u64>()
             .map_err(|_| ProviderError::InvalidInput(format!("not a valid MAL id: {id}")))?;
         Ok(AniListClient::find_by_mal_id(self, mal_id)
             .await?
@@ -349,12 +343,35 @@ mod tests {
     }
 
     #[test]
-    fn media_id_rejects_other_providers_and_out_of_range_ids() {
+    fn media_id_rejects_other_providers() {
         assert!(is_invalid_input(anilist_media_id(&MediaId::tmdb(1))));
+    }
+
+    /// An id above `i32::MAX` reaches the client, which rejects it before
+    /// any request is sent; the trait reports it as `InvalidInput`.
+    #[tokio::test]
+    async fn out_of_range_ids_are_invalid_input_without_a_request() {
+        let client = offline_client();
         let too_big = u64::try_from(i32::MAX).expect("positive") + 1;
-        assert!(is_invalid_input(anilist_media_id(&MediaId::anilist(
-            too_big
-        ))));
+        let media = MediaId::anilist(too_big);
+        assert!(is_invalid_input(
+            DetailProvider::movie_details(&client, &media).await
+        ));
+        assert!(is_invalid_input(
+            CreditsProvider::tv_show_credits(&client, &media).await
+        ));
+        assert!(is_invalid_input(
+            ExternalIdProvider::movie_external_ids(&client, &media).await
+        ));
+        assert!(is_invalid_input(
+            RecommendationProvider::tv_recommendations(&client, &media, None).await
+        ));
+        assert!(is_invalid_input(
+            DetailProvider::person_details(&client, &MediaId::anilist_staff(too_big)).await
+        ));
+        assert!(is_invalid_input(
+            ExternalIdProvider::find_by_external_id(&client, &ExternalId::mal(too_big)).await
+        ));
     }
 
     #[test]
