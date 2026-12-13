@@ -190,7 +190,7 @@ impl AniListClient {
     }
 
     /// [`movie_recommendations`](Self::movie_recommendations), failing with
-    /// [`AniListError::NotFound`] when the anime `id` names is known not to be
+    /// [`AniListError::WrongKind`] when the anime `id` names is known not to be
     /// of the `wanted` kind.
     pub(crate) async fn movie_recommendations_of(
         &self,
@@ -225,7 +225,7 @@ impl AniListClient {
     }
 
     /// [`tv_recommendations`](Self::tv_recommendations), failing with
-    /// [`AniListError::NotFound`] when the anime `id` names is known not to be
+    /// [`AniListError::WrongKind`] when the anime `id` names is known not to be
     /// of the `wanted` kind.
     pub(crate) async fn tv_recommendations_of(
         &self,

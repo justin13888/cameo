@@ -363,6 +363,8 @@ pub cameo::core::ProviderError::RateLimited
 pub cameo::core::ProviderError::RateLimited::retry_after: core::option::Option<core::time::Duration>
 pub cameo::core::ProviderError::Transport(alloc::string::String)
 pub cameo::core::ProviderError::Unsupported
+pub cameo::core::ProviderError::WrongKind
+pub cameo::core::ProviderError::WrongKind::actual: cameo::MatchKind
 impl core::clone::Clone for cameo::ProviderError
 pub fn cameo::ProviderError::clone(&self) -> cameo::ProviderError
 impl core::cmp::Eq for cameo::ProviderError
@@ -656,6 +658,8 @@ pub cameo::providers::anilist::AniListError::Status
 pub cameo::providers::anilist::AniListError::Status::message: alloc::string::String
 pub cameo::providers::anilist::AniListError::Status::retry_after: core::option::Option<core::time::Duration>
 pub cameo::providers::anilist::AniListError::Status::status: u16
+pub cameo::providers::anilist::AniListError::WrongKind
+pub cameo::providers::anilist::AniListError::WrongKind::actual: cameo::MatchKind
 impl core::convert::From<cameo::AniListError> for cameo::ProviderError
 pub fn cameo::ProviderError::from(cameo::AniListError) -> Self
 impl core::error::Error for cameo::AniListError
@@ -7166,6 +7170,8 @@ pub cameo::AniListError::Status
 pub cameo::AniListError::Status::message: alloc::string::String
 pub cameo::AniListError::Status::retry_after: core::option::Option<core::time::Duration>
 pub cameo::AniListError::Status::status: u16
+pub cameo::AniListError::WrongKind
+pub cameo::AniListError::WrongKind::actual: cameo::MatchKind
 impl core::convert::From<cameo::AniListError> for cameo::ProviderError
 pub fn cameo::ProviderError::from(cameo::AniListError) -> Self
 impl core::error::Error for cameo::AniListError
@@ -7940,6 +7946,8 @@ pub cameo::ProviderError::RateLimited
 pub cameo::ProviderError::RateLimited::retry_after: core::option::Option<core::time::Duration>
 pub cameo::ProviderError::Transport(alloc::string::String)
 pub cameo::ProviderError::Unsupported
+pub cameo::ProviderError::WrongKind
+pub cameo::ProviderError::WrongKind::actual: cameo::MatchKind
 impl core::clone::Clone for cameo::ProviderError
 pub fn cameo::ProviderError::clone(&self) -> cameo::ProviderError
 impl core::cmp::Eq for cameo::ProviderError

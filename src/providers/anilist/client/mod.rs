@@ -43,6 +43,7 @@ mod tests;
 /// and series share one id space, so a details method checks the format:
 /// [`movie_details`](Self::movie_details) on a TV series' id, and
 /// [`tv_show_details`](Self::tv_show_details) on a movie's id, fail with
+/// [`AniListError::WrongKind`] naming the kind the id does name, not
 /// [`AniListError::NotFound`]. Media whose format is absent, or neither a
 /// movie nor a TV format (e.g. `MUSIC`), is returned by both.
 ///

@@ -1,5 +1,5 @@
 use cameo::{
-    MediaId, ProviderError,
+    MatchKind, MediaId, ProviderError,
     providers::anilist::{AniListClient, AniListConfig, AniListError},
     unified::RecommendationProvider,
 };
@@ -208,11 +208,14 @@ async fn trait_recommendations_check_the_kind() {
         let (_server, client) = mock_client(body).await;
         let movie = RecommendationProvider::movie_recommendations(&client, &id, None).await;
         let tv = RecommendationProvider::tv_recommendations(&client, &id, None).await;
-        for (result, ok) in [(movie.map(drop), movie_ok), (tv.map(drop), tv_ok)] {
+        for (result, ok, other) in [
+            (movie.map(drop), movie_ok, MatchKind::TvShow),
+            (tv.map(drop), tv_ok, MatchKind::Movie),
+        ] {
             match result {
                 Ok(()) => assert!(ok, "{format}"),
                 Err(e) => assert!(
-                    !ok && matches!(e, ProviderError::NotFound),
+                    !ok && e == ProviderError::WrongKind { actual: other },
                     "{format}: {e:?}"
                 ),
             }

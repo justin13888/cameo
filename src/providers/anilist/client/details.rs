@@ -18,7 +18,7 @@ use crate::{
     },
     unified::{
         conversions::native_id,
-        external_ids::{ExternalIds, ExternalMatch},
+        external_ids::{ExternalIds, ExternalMatch, MatchKind},
         media_id::MediaId,
         models::{UnifiedCredits, UnifiedMovieDetails, UnifiedPersonDetails, UnifiedTvShowDetails},
     },
@@ -42,8 +42,9 @@ impl AniListClient {
     ///
     /// # Errors
     ///
-    /// [`AniListError::NotFound`] when no anime has this id or it names
-    /// a TV series (see [Ids](AniListClient#ids)), plus the
+    /// [`AniListError::NotFound`] when no anime has this id,
+    /// [`AniListError::WrongKind`] when it names a TV series (see
+    /// [Ids](AniListClient#ids)), plus the
     /// [usual request errors](AniListClient#errors).
     pub async fn movie_details(&self, id: u64) -> Result<UnifiedMovieDetails, AniListError> {
         let id = wire_id(id, "id")?;
@@ -65,8 +66,9 @@ impl AniListClient {
     ///
     /// # Errors
     ///
-    /// [`AniListError::NotFound`] when no anime has this id or it names
-    /// a movie (see [Ids](AniListClient#ids)), plus the
+    /// [`AniListError::NotFound`] when no anime has this id,
+    /// [`AniListError::WrongKind`] when it names a movie (see
+    /// [Ids](AniListClient#ids)), plus the
     /// [usual request errors](AniListClient#errors).
     pub async fn tv_show_details(&self, id: u64) -> Result<UnifiedTvShowDetails, AniListError> {
         let id = wire_id(id, "id")?;
@@ -126,7 +128,7 @@ impl AniListClient {
     }
 
     /// [`media_credits`](Self::media_credits), failing with
-    /// [`AniListError::NotFound`] on the first page when the anime is known
+    /// [`AniListError::WrongKind`] on the first page when the anime is known
     /// not to be of the `wanted` kind.
     pub(crate) async fn credits_of(
         &self,
@@ -200,7 +202,7 @@ impl AniListClient {
     }
 
     /// [`external_ids`](Self::external_ids), failing with
-    /// [`AniListError::NotFound`] when the anime is known not to be of the
+    /// [`AniListError::WrongKind`] when the anime is known not to be of the
     /// `wanted` kind.
     pub(crate) async fn external_ids_of(
         &self,
@@ -258,13 +260,21 @@ impl AniListClient {
     }
 }
 
-/// [`AniListError::NotFound`] when `format` is known to be of another kind
-/// than `wanted`; `None` wants either kind.
+/// [`AniListError::WrongKind`] naming the actual kind when `format` is known
+/// to be of another kind than `wanted`; `None` wants either kind.
 pub(super) fn expect_kind(format: Option<&str>, wanted: Option<Kind>) -> Result<(), AniListError> {
-    if wanted.is_some_and(|wanted| is_other_kind(format, wanted)) {
-        return Err(AniListError::NotFound);
+    let Some(wanted) = wanted else {
+        return Ok(());
+    };
+    if !is_other_kind(format, wanted) {
+        return Ok(());
     }
-    Ok(())
+    // There are two kinds, so a format of another kind is the opposite one.
+    let actual = match wanted {
+        Kind::Movie => MatchKind::TvShow,
+        Kind::Tv => MatchKind::Movie,
+    };
+    Err(AniListError::WrongKind { actual })
 }
 
 /// The id a details response is converted under: the id AniList reported

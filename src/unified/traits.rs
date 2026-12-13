@@ -16,7 +16,9 @@
 //!   part this provider cannot parse or represent, fails with
 //!   [`InvalidInput`](crate::ProviderError::InvalidInput) before anything is
 //!   sent. A well-formed id naming no record fails with
-//!   [`NotFound`](crate::ProviderError::NotFound).
+//!   [`NotFound`](crate::ProviderError::NotFound). Where movies and series
+//!   share one id space (AniList), an id naming a record of the other kind
+//!   fails with [`WrongKind`](crate::ProviderError::WrongKind) instead.
 //! - **Pages** — `page: None` asks for the first page. How an out-of-range
 //!   page number is handled is the provider's own (TMDB clamps it to
 //!   `1..=500`; AniList sends it unchanged).
