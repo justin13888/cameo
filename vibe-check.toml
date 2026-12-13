@@ -1,0 +1,43 @@
+# vibe-check configuration, mirroring .github/workflows/ci.yml and
+# codegen-freshness.yml for a side-by-side trial. Every key is documented by
+# `vibe-check schema`.
+version = 1
+
+[rust]
+fmt = true
+clippy = true
+test = "nextest"
+features = "all"
+docs = true
+deny = true
+advisories = true
+msrv = true
+semver = true
+# The CI feature matrix (7 chosen sets, --no-default-features) cannot be
+# expressed: rust.features is only "all" or "default", and the powerset
+# includes the empty set, which src/lib.rs rejects with compile_error! on
+# purpose. Tracked as a gap in the replacement issue.
+powerset = false
+unused-deps = false
+
+[repo]
+# Conventional Commits are a documented convention (AGENTS.md) but no CI job
+# checks them, so the trial does not either.
+commits = "none"
+# The existing CI runs no workflow, shell, TOML, spelling or extra dependency
+# scanners; the trial mirrors it.
+actions = []
+shell = []
+toml = "none"
+typos = false
+deps = "none"
+
+# codegen-freshness.yml: the vendored TMDB client matches the spec.
+[[repo.freshness]]
+name = "codegen"
+command = ["cargo", "run", "--locked", "--manifest-path", "xtask/Cargo.toml", "--", "codegen"]
+
+# ci.yml `File length`: hand-written sources stay under the limit.
+[[repo.freshness]]
+name = "file-length"
+command = ["./scripts/check-file-length.sh"]
