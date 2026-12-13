@@ -163,12 +163,13 @@ async fn media_credits_not_found() {
 }
 
 #[tokio::test]
-async fn media_credits_negative_id_is_not_found_without_a_request() {
+async fn media_credits_out_of_range_id_is_invalid_input_without_a_request() {
     let server = MockServer::start().await;
 
-    let err = client(&server).media_credits(-1).await.unwrap_err();
+    let too_big = u64::try_from(i32::MAX).unwrap() + 1;
+    let err = client(&server).media_credits(too_big).await.unwrap_err();
 
-    assert!(matches!(err, AniListError::NotFound), "{err:?}");
+    assert!(matches!(err, AniListError::InvalidInput(_)), "{err:?}");
     assert!(
         server
             .received_requests()

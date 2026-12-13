@@ -3,7 +3,7 @@
 
 use serde_json::{Value, json};
 
-use super::{AniListClient, details::expect_kind};
+use super::{AniListClient, details::expect_kind, wire_id};
 use crate::{
     core::{config::TimeWindow, pagination::Page},
     providers::anilist::{
@@ -183,7 +183,7 @@ impl AniListClient {
     /// [usual request errors](AniListClient#errors).
     pub async fn movie_recommendations(
         &self,
-        id: i32,
+        id: u64,
         page: Option<u32>,
     ) -> Result<Page<UnifiedMovie>, AniListError> {
         self.movie_recommendations_of(id, page, None).await
@@ -194,7 +194,7 @@ impl AniListClient {
     /// of the `wanted` kind.
     pub(crate) async fn movie_recommendations_of(
         &self,
-        id: i32,
+        id: u64,
         page: Option<u32>,
         wanted: Option<Kind>,
     ) -> Result<Page<UnifiedMovie>, AniListError> {
@@ -218,7 +218,7 @@ impl AniListClient {
     /// [usual request errors](AniListClient#errors).
     pub async fn tv_recommendations(
         &self,
-        id: i32,
+        id: u64,
         page: Option<u32>,
     ) -> Result<Page<UnifiedTvShow>, AniListError> {
         self.tv_recommendations_of(id, page, None).await
@@ -229,7 +229,7 @@ impl AniListClient {
     /// of the `wanted` kind.
     pub(crate) async fn tv_recommendations_of(
         &self,
-        id: i32,
+        id: u64,
         page: Option<u32>,
         wanted: Option<Kind>,
     ) -> Result<Page<UnifiedTvShow>, AniListError> {
@@ -244,10 +244,11 @@ impl AniListClient {
     /// known to be of another kind than `wanted`.
     async fn recommendations(
         &self,
-        id: i32,
+        id: u64,
         page: Option<u32>,
         wanted: Option<Kind>,
     ) -> Result<Option<RecommendationConnection>, AniListError> {
+        let id = wire_id(id, "id")?;
         let (page_num, per_page) = self.page_vars(page);
         let vars = json!({
             "id": id,

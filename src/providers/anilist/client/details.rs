@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use super::AniListClient;
+use super::{AniListClient, wire_id};
 use crate::{
     providers::anilist::{
         convert::{
@@ -45,7 +45,8 @@ impl AniListClient {
     /// [`AniListError::NotFound`] when no anime has this id or it names
     /// a TV series (see [Ids](AniListClient#ids)), plus the
     /// [usual request errors](AniListClient#errors).
-    pub async fn movie_details(&self, id: i32) -> Result<UnifiedMovieDetails, AniListError> {
+    pub async fn movie_details(&self, id: u64) -> Result<UnifiedMovieDetails, AniListError> {
+        let id = wire_id(id, "id")?;
         let vars = json!({ "id": id });
         tracing::debug!(id, "anilist: graphql MEDIA_DETAILS (movie_details)");
         let mut media = self
@@ -67,7 +68,8 @@ impl AniListClient {
     /// [`AniListError::NotFound`] when no anime has this id or it names
     /// a movie (see [Ids](AniListClient#ids)), plus the
     /// [usual request errors](AniListClient#errors).
-    pub async fn tv_show_details(&self, id: i32) -> Result<UnifiedTvShowDetails, AniListError> {
+    pub async fn tv_show_details(&self, id: u64) -> Result<UnifiedTvShowDetails, AniListError> {
+        let id = wire_id(id, "id")?;
         let vars = json!({ "id": id });
         tracing::debug!(id, "anilist: graphql MEDIA_DETAILS (tv_show_details)");
         let mut media = self
@@ -88,7 +90,8 @@ impl AniListClient {
     ///
     /// [`AniListError::NotFound`] when no staff member has this id, plus the
     /// [usual request errors](AniListClient#errors).
-    pub async fn person_details(&self, id: i32) -> Result<UnifiedPersonDetails, AniListError> {
+    pub async fn person_details(&self, id: u64) -> Result<UnifiedPersonDetails, AniListError> {
+        let id = wire_id(id, "id")?;
         let vars = json!({ "id": id });
         tracing::debug!(id, "anilist: graphql STAFF_DETAILS (person_details)");
         let mut staff = self
@@ -115,10 +118,10 @@ impl AniListClient {
     ///
     /// # Errors
     ///
-    /// [`AniListError::NotFound`] when no anime has this id (a zero or
-    /// negative id never names one, so it fails without a request), plus the
+    /// [`AniListError::NotFound`] when no anime has this id (a zero id never
+    /// names one, so it fails without a request), plus the
     /// [usual request errors](AniListClient#errors).
-    pub async fn media_credits(&self, id: i32) -> Result<UnifiedCredits, AniListError> {
+    pub async fn media_credits(&self, id: u64) -> Result<UnifiedCredits, AniListError> {
         self.credits_of(id, None).await
     }
 
@@ -127,9 +130,10 @@ impl AniListClient {
     /// not to be of the `wanted` kind.
     pub(crate) async fn credits_of(
         &self,
-        id: i32,
+        id: u64,
         wanted: Option<Kind>,
     ) -> Result<UnifiedCredits, AniListError> {
+        let id = wire_id(id, "id")?;
         let title = MediaId::anilist(native_id(i64::from(id)).ok_or(AniListError::NotFound)?);
         let mut characters = Vec::new();
         let mut staff = Vec::new();
@@ -191,7 +195,7 @@ impl AniListClient {
     ///
     /// [`AniListError::NotFound`] when no anime has this id, plus the
     /// [usual request errors](AniListClient#errors).
-    pub async fn external_ids(&self, id: i32) -> Result<ExternalIds, AniListError> {
+    pub async fn external_ids(&self, id: u64) -> Result<ExternalIds, AniListError> {
         self.external_ids_of(id, None).await
     }
 
@@ -200,9 +204,10 @@ impl AniListClient {
     /// `wanted` kind.
     pub(crate) async fn external_ids_of(
         &self,
-        id: i32,
+        id: u64,
         wanted: Option<Kind>,
     ) -> Result<ExternalIds, AniListError> {
+        let id = wire_id(id, "id")?;
         let vars = json!({ "id": id });
         tracing::debug!(id, "anilist: graphql MEDIA_EXTERNAL_IDS");
         let media = self
@@ -231,7 +236,8 @@ impl AniListClient {
     ///
     /// The [usual request errors](AniListClient#errors); an unknown MAL id
     /// is `Ok(None)`, not [`AniListError::NotFound`].
-    pub async fn find_by_mal_id(&self, mal_id: i32) -> Result<Option<ExternalMatch>, AniListError> {
+    pub async fn find_by_mal_id(&self, mal_id: u64) -> Result<Option<ExternalMatch>, AniListError> {
+        let mal_id = wire_id(mal_id, "MyAnimeList id")?;
         let vars = json!({ "idMal": mal_id });
         tracing::debug!(mal_id, "anilist: graphql MEDIA_BY_MAL_ID");
         let media = match self

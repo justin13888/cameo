@@ -646,6 +646,7 @@ pub cameo::providers::anilist::AniListError::GraphQL::errors: alloc::vec::Vec<ca
 pub cameo::providers::anilist::AniListError::GraphQL::retry_after: core::option::Option<core::time::Duration>
 pub cameo::providers::anilist::AniListError::Http(cameo::TransportError)
 pub cameo::providers::anilist::AniListError::InvalidConfig(alloc::string::String)
+pub cameo::providers::anilist::AniListError::InvalidInput(alloc::string::String)
 pub cameo::providers::anilist::AniListError::NoData
 pub cameo::providers::anilist::AniListError::NotFound
 pub cameo::providers::anilist::AniListError::PageOutOfRange
@@ -924,21 +925,21 @@ pub fn cameo::AniListClient::config(&self) -> &cameo::AniListConfig
 pub fn cameo::AniListClient::new(cameo::AniListConfig) -> core::result::Result<Self, cameo::AniListError>
 impl cameo::AniListClient
 pub fn cameo::AniListClient::discover_anime(&self) -> cameo::providers::anilist::DiscoverAnimeBuilder<'_>
-pub async fn cameo::AniListClient::movie_recommendations(&self, i32, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
+pub async fn cameo::AniListClient::movie_recommendations(&self, u64, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::popular_movies(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::popular_tv_shows(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
 pub async fn cameo::AniListClient::top_rated_movies(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::top_rated_tv_shows(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
 pub async fn cameo::AniListClient::trending_movies(&self, cameo::TimeWindow, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::trending_tv_shows(&self, cameo::TimeWindow, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
-pub async fn cameo::AniListClient::tv_recommendations(&self, i32, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
+pub async fn cameo::AniListClient::tv_recommendations(&self, u64, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
 impl cameo::AniListClient
-pub async fn cameo::AniListClient::external_ids(&self, i32) -> core::result::Result<cameo::ExternalIds, cameo::AniListError>
-pub async fn cameo::AniListClient::find_by_mal_id(&self, i32) -> core::result::Result<core::option::Option<cameo::ExternalMatch>, cameo::AniListError>
-pub async fn cameo::AniListClient::media_credits(&self, i32) -> core::result::Result<cameo::UnifiedCredits, cameo::AniListError>
-pub async fn cameo::AniListClient::movie_details(&self, i32) -> core::result::Result<cameo::unified::UnifiedMovieDetails, cameo::AniListError>
-pub async fn cameo::AniListClient::person_details(&self, i32) -> core::result::Result<cameo::UnifiedPersonDetails, cameo::AniListError>
-pub async fn cameo::AniListClient::tv_show_details(&self, i32) -> core::result::Result<cameo::unified::UnifiedTvShowDetails, cameo::AniListError>
+pub async fn cameo::AniListClient::external_ids(&self, u64) -> core::result::Result<cameo::ExternalIds, cameo::AniListError>
+pub async fn cameo::AniListClient::find_by_mal_id(&self, u64) -> core::result::Result<core::option::Option<cameo::ExternalMatch>, cameo::AniListError>
+pub async fn cameo::AniListClient::media_credits(&self, u64) -> core::result::Result<cameo::UnifiedCredits, cameo::AniListError>
+pub async fn cameo::AniListClient::movie_details(&self, u64) -> core::result::Result<cameo::unified::UnifiedMovieDetails, cameo::AniListError>
+pub async fn cameo::AniListClient::person_details(&self, u64) -> core::result::Result<cameo::UnifiedPersonDetails, cameo::AniListError>
+pub async fn cameo::AniListClient::tv_show_details(&self, u64) -> core::result::Result<cameo::unified::UnifiedTvShowDetails, cameo::AniListError>
 impl cameo::AniListClient
 pub async fn cameo::AniListClient::search_movies(&self, &str, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::search_multi(&self, &str, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedSearchResult>, cameo::AniListError>
@@ -7155,6 +7156,7 @@ pub cameo::AniListError::GraphQL::errors: alloc::vec::Vec<cameo::AniListGqlError
 pub cameo::AniListError::GraphQL::retry_after: core::option::Option<core::time::Duration>
 pub cameo::AniListError::Http(cameo::TransportError)
 pub cameo::AniListError::InvalidConfig(alloc::string::String)
+pub cameo::AniListError::InvalidInput(alloc::string::String)
 pub cameo::AniListError::NoData
 pub cameo::AniListError::NotFound
 pub cameo::AniListError::PageOutOfRange
@@ -8625,21 +8627,21 @@ pub fn cameo::AniListClient::config(&self) -> &cameo::AniListConfig
 pub fn cameo::AniListClient::new(cameo::AniListConfig) -> core::result::Result<Self, cameo::AniListError>
 impl cameo::AniListClient
 pub fn cameo::AniListClient::discover_anime(&self) -> cameo::providers::anilist::DiscoverAnimeBuilder<'_>
-pub async fn cameo::AniListClient::movie_recommendations(&self, i32, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
+pub async fn cameo::AniListClient::movie_recommendations(&self, u64, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::popular_movies(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::popular_tv_shows(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
 pub async fn cameo::AniListClient::top_rated_movies(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::top_rated_tv_shows(&self, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
 pub async fn cameo::AniListClient::trending_movies(&self, cameo::TimeWindow, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::trending_tv_shows(&self, cameo::TimeWindow, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
-pub async fn cameo::AniListClient::tv_recommendations(&self, i32, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
+pub async fn cameo::AniListClient::tv_recommendations(&self, u64, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedTvShow>, cameo::AniListError>
 impl cameo::AniListClient
-pub async fn cameo::AniListClient::external_ids(&self, i32) -> core::result::Result<cameo::ExternalIds, cameo::AniListError>
-pub async fn cameo::AniListClient::find_by_mal_id(&self, i32) -> core::result::Result<core::option::Option<cameo::ExternalMatch>, cameo::AniListError>
-pub async fn cameo::AniListClient::media_credits(&self, i32) -> core::result::Result<cameo::UnifiedCredits, cameo::AniListError>
-pub async fn cameo::AniListClient::movie_details(&self, i32) -> core::result::Result<cameo::unified::UnifiedMovieDetails, cameo::AniListError>
-pub async fn cameo::AniListClient::person_details(&self, i32) -> core::result::Result<cameo::UnifiedPersonDetails, cameo::AniListError>
-pub async fn cameo::AniListClient::tv_show_details(&self, i32) -> core::result::Result<cameo::unified::UnifiedTvShowDetails, cameo::AniListError>
+pub async fn cameo::AniListClient::external_ids(&self, u64) -> core::result::Result<cameo::ExternalIds, cameo::AniListError>
+pub async fn cameo::AniListClient::find_by_mal_id(&self, u64) -> core::result::Result<core::option::Option<cameo::ExternalMatch>, cameo::AniListError>
+pub async fn cameo::AniListClient::media_credits(&self, u64) -> core::result::Result<cameo::UnifiedCredits, cameo::AniListError>
+pub async fn cameo::AniListClient::movie_details(&self, u64) -> core::result::Result<cameo::unified::UnifiedMovieDetails, cameo::AniListError>
+pub async fn cameo::AniListClient::person_details(&self, u64) -> core::result::Result<cameo::UnifiedPersonDetails, cameo::AniListError>
+pub async fn cameo::AniListClient::tv_show_details(&self, u64) -> core::result::Result<cameo::unified::UnifiedTvShowDetails, cameo::AniListError>
 impl cameo::AniListClient
 pub async fn cameo::AniListClient::search_movies(&self, &str, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedMovie>, cameo::AniListError>
 pub async fn cameo::AniListClient::search_multi(&self, &str, core::option::Option<u32>) -> core::result::Result<cameo::Page<cameo::unified::UnifiedSearchResult>, cameo::AniListError>

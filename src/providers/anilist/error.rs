@@ -114,6 +114,12 @@ pub enum AniListError {
     /// Invalid configuration (rejected at construction time).
     #[error("invalid configuration: {0}")]
     InvalidConfig(String),
+
+    /// A caller-supplied argument AniList cannot represent, such as an id
+    /// above `i32::MAX` (the width of GraphQL's `Int`). Nothing is sent. Not
+    /// retryable.
+    #[error("invalid input: {0}")]
+    InvalidInput(String),
 }
 
 impl AniListError {
@@ -155,7 +161,9 @@ impl From<AniListError> for ProviderError {
         match err {
             AniListError::Http(e) => ProviderError::Transport(e.to_string()),
             AniListError::Deserialization(e) => ProviderError::Deserialization(e.to_string()),
-            AniListError::InvalidConfig(s) => ProviderError::InvalidInput(s),
+            AniListError::InvalidConfig(s) | AniListError::InvalidInput(s) => {
+                ProviderError::InvalidInput(s)
+            }
             AniListError::NotFound => ProviderError::NotFound,
             AniListError::NoData => ProviderError::Other("no data returned".to_string()),
             e @ AniListError::PageOutOfRange { .. } => {
@@ -257,6 +265,10 @@ mod tests {
 
         match ProviderError::from(AniListError::InvalidConfig("per_page".into())) {
             ProviderError::InvalidInput(m) => assert_eq!(m, "per_page"),
+            other => panic!("expected InvalidInput, got {other:?}"),
+        }
+        match ProviderError::from(AniListError::InvalidInput("id".into())) {
+            ProviderError::InvalidInput(m) => assert_eq!(m, "id"),
             other => panic!("expected InvalidInput, got {other:?}"),
         }
         assert!(matches!(
