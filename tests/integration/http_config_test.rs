@@ -1,11 +1,38 @@
-//! Shared HTTP configuration: timeouts and `User-Agent`, for both providers.
+//! Shared HTTP configuration: timeouts, `User-Agent` and redirect policy, for
+//! TMDB and AniList (TheTVDB's redirect test is in `tvdb_client_test.rs`).
 
 use std::time::Duration;
 
 use wiremock::{
     Mock, MockServer, ResponseTemplate,
-    matchers::{header_regex, method},
+    matchers::{any, header_regex, method},
 };
+
+/// A server on another origin that answers anything with 200, and its URL as
+/// the client sees it: addressed as `localhost` rather than `127.0.0.1`, so
+/// it is a different host from the provider mock.
+async fn other_origin() -> (MockServer, String) {
+    let other = MockServer::start().await;
+    Mock::given(any())
+        .respond_with(ResponseTemplate::new(200))
+        .mount(&other)
+        .await;
+    let url = other.uri().replace("127.0.0.1", "localhost");
+    (other, url)
+}
+
+/// A `302` pointing at `location`.
+fn found(location: &str) -> ResponseTemplate {
+    ResponseTemplate::new(302).insert_header("Location", location)
+}
+
+/// How many requests `server` received.
+async fn hits(server: &MockServer) -> usize {
+    server
+        .received_requests()
+        .await
+        .map_or(0, |requests| requests.len())
+}
 
 // ── TMDB ──────────────────────────────────────────────────────────────────────
 
@@ -63,6 +90,94 @@ mod tmdb {
             TmdbError::Http(e) => assert!(e.is_timeout(), "expected a timeout, got {e:?}"),
             other => panic!("expected Http timeout, got {other:?}"),
         }
+    }
+
+    /// `movie_details(550)` against `server` under `policy` (`None`: the
+    /// config default), reduced to `Ok` or the API error's status.
+    async fn movie_details_status(
+        server: &MockServer,
+        policy: Option<cameo::RedirectPolicy>,
+    ) -> Result<(), u16> {
+        let mut config = TmdbConfig::new_with_base_url("t", server.uri());
+        if let Some(policy) = policy {
+            config = config.with_redirect_policy(policy);
+        }
+        let client = TmdbClient::new(config).unwrap();
+        match client.movie_details(550).await {
+            Ok(_) => Ok(()),
+            Err(TmdbError::Api { status, .. }) => Err(status),
+            Err(other) => panic!("expected an Api error, got {other:?}"),
+        }
+    }
+
+    /// By default a `302` to another origin is not followed: the request
+    /// never leaves the configured host, and the `302` surfaces as the error.
+    #[tokio::test]
+    async fn default_policy_does_not_follow_a_cross_origin_redirect() {
+        let (other, other_url) = other_origin().await;
+        let server = MockServer::start().await;
+        Mock::given(any())
+            .respond_with(found(&format!("{other_url}/landing")))
+            .mount(&server)
+            .await;
+
+        assert_eq!(movie_details_status(&server, None).await, Err(302));
+        assert_eq!(hits(&other).await, 0, "followed the redirect off-origin");
+    }
+
+    /// By default a `302` within the base URL's origin is followed.
+    #[tokio::test]
+    async fn default_policy_follows_a_same_origin_redirect() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/3/movie/550"))
+            .respond_with(found(&format!("{}/moved", server.uri())))
+            .mount(&server)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/moved"))
+            .respond_with(ResponseTemplate::new(401).set_body_raw(
+                r#"{"status_code":7,"status_message":"Invalid API key."}"#,
+                "application/json",
+            ))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        assert_eq!(movie_details_status(&server, None).await, Err(401));
+    }
+
+    /// `RedirectPolicy::None` follows not even a same-origin redirect.
+    #[tokio::test]
+    async fn none_policy_follows_no_redirect() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/3/movie/550"))
+            .respond_with(found(&format!("{}/moved", server.uri())))
+            .mount(&server)
+            .await;
+
+        let status = movie_details_status(&server, Some(cameo::RedirectPolicy::None)).await;
+        assert_eq!(status, Err(302));
+        assert_eq!(hits(&server).await, 1, "followed a redirect");
+    }
+
+    /// `RedirectPolicy::Any` restores following a redirect to another host.
+    #[tokio::test]
+    async fn any_policy_follows_a_cross_origin_redirect() {
+        let (other, other_url) = other_origin().await;
+        let server = MockServer::start().await;
+        Mock::given(any())
+            .respond_with(found(&format!("{other_url}/landing")))
+            .mount(&server)
+            .await;
+
+        // The other host answers 200 with no body, which fails to decode.
+        let config = TmdbConfig::new_with_base_url("t", server.uri())
+            .with_redirect_policy(cameo::RedirectPolicy::Any);
+        let client = TmdbClient::new(config).unwrap();
+        let _ = client.movie_details(550).await;
+        assert_eq!(hits(&other).await, 1, "did not follow the redirect");
     }
 }
 
@@ -131,5 +246,24 @@ mod anilist {
             original.is_timeout() && original.url().is_none(),
             "{original:?}"
         );
+    }
+
+    /// By default a `302` to another origin is not followed.
+    #[tokio::test]
+    async fn default_policy_does_not_follow_a_cross_origin_redirect() {
+        let (other, other_url) = other_origin().await;
+        let server = MockServer::start().await;
+        Mock::given(any())
+            .respond_with(found(&format!("{other_url}/landing")))
+            .mount(&server)
+            .await;
+        let client = AniListClient::new(AniListConfig::new_with_base_url(server.uri())).unwrap();
+
+        let err = client.search_tv_shows("anything", None).await.unwrap_err();
+        assert!(
+            matches!(err, AniListError::Status { status: 302, .. }),
+            "{err:?}"
+        );
+        assert_eq!(hits(&other).await, 0, "followed the redirect off-origin");
     }
 }

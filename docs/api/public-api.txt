@@ -1026,6 +1026,7 @@ pub cameo::providers::anilist::AniListConfig::base_url: alloc::string::String
 pub cameo::providers::anilist::AniListConfig::connect_timeout: core::option::Option<core::time::Duration>
 pub cameo::providers::anilist::AniListConfig::per_page: u32
 pub cameo::providers::anilist::AniListConfig::rate_limit: cameo::RateLimit
+pub cameo::providers::anilist::AniListConfig::redirect_policy: cameo::RedirectPolicy
 pub cameo::providers::anilist::AniListConfig::request_timeout: core::option::Option<core::time::Duration>
 pub cameo::providers::anilist::AniListConfig::retry: cameo::RetryPolicy
 impl cameo::AniListConfig
@@ -1035,6 +1036,7 @@ pub fn cameo::AniListConfig::with_base_url(self, impl core::convert::Into<alloc:
 pub fn cameo::AniListConfig::with_connect_timeout(self, core::time::Duration) -> Self
 pub fn cameo::AniListConfig::with_per_page(self, u32) -> Self
 pub fn cameo::AniListConfig::with_rate_limit(self, cameo::RateLimit) -> Self
+pub fn cameo::AniListConfig::with_redirect_policy(self, cameo::RedirectPolicy) -> Self
 pub fn cameo::AniListConfig::with_request_timeout(self, core::time::Duration) -> Self
 pub fn cameo::AniListConfig::with_retry(self, cameo::RetryPolicy) -> Self
 impl core::clone::Clone for cameo::AniListConfig
@@ -2522,6 +2524,7 @@ pub cameo::providers::tmdb::TmdbConfig::connect_timeout: core::option::Option<co
 pub cameo::providers::tmdb::TmdbConfig::include_adult: core::option::Option<bool>
 pub cameo::providers::tmdb::TmdbConfig::language: core::option::Option<alloc::string::String>
 pub cameo::providers::tmdb::TmdbConfig::rate_limit: cameo::RateLimit
+pub cameo::providers::tmdb::TmdbConfig::redirect_policy: cameo::RedirectPolicy
 pub cameo::providers::tmdb::TmdbConfig::region: core::option::Option<alloc::string::String>
 pub cameo::providers::tmdb::TmdbConfig::request_timeout: core::option::Option<core::time::Duration>
 pub cameo::providers::tmdb::TmdbConfig::retry: cameo::RetryPolicy
@@ -2535,6 +2538,7 @@ pub fn cameo::TmdbConfig::with_connect_timeout(self, core::time::Duration) -> Se
 pub fn cameo::TmdbConfig::with_include_adult(self, bool) -> Self
 pub fn cameo::TmdbConfig::with_language(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::TmdbConfig::with_rate_limit(self, cameo::RateLimit) -> Self
+pub fn cameo::TmdbConfig::with_redirect_policy(self, cameo::RedirectPolicy) -> Self
 pub fn cameo::TmdbConfig::with_region(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::TmdbConfig::with_request_timeout(self, core::time::Duration) -> Self
 pub fn cameo::TmdbConfig::with_retry(self, cameo::RetryPolicy) -> Self
@@ -3082,6 +3086,7 @@ pub cameo::providers::tvdb::TvdbConfig::connect_timeout: core::option::Option<co
 pub cameo::providers::tvdb::TvdbConfig::language: alloc::string::String
 pub cameo::providers::tvdb::TvdbConfig::pin: core::option::Option<alloc::string::String>
 pub cameo::providers::tvdb::TvdbConfig::rate_limit: cameo::RateLimit
+pub cameo::providers::tvdb::TvdbConfig::redirect_policy: cameo::RedirectPolicy
 pub cameo::providers::tvdb::TvdbConfig::request_timeout: core::option::Option<core::time::Duration>
 pub cameo::providers::tvdb::TvdbConfig::retry: cameo::RetryPolicy
 impl cameo::TvdbConfig
@@ -3091,6 +3096,7 @@ pub fn cameo::TvdbConfig::with_connect_timeout(self, core::time::Duration) -> Se
 pub fn cameo::TvdbConfig::with_language(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::TvdbConfig::with_pin(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::TvdbConfig::with_rate_limit(self, cameo::RateLimit) -> Self
+pub fn cameo::TvdbConfig::with_redirect_policy(self, cameo::RedirectPolicy) -> Self
 pub fn cameo::TvdbConfig::with_request_timeout(self, core::time::Duration) -> Self
 pub fn cameo::TvdbConfig::with_retry(self, cameo::RetryPolicy) -> Self
 impl core::clone::Clone for cameo::TvdbConfig
@@ -4085,6 +4091,59 @@ pub fn cameo::RateLimit::and<P, B, E>(self, P) -> tower_http::follow_redirect::p
 pub fn cameo::RateLimit::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
 impl<T> tracing::instrument::Instrument for cameo::RateLimit
 impl<T> tracing::instrument::WithSubscriber for cameo::RateLimit
+#[non_exhaustive] pub enum cameo::providers::RedirectPolicy
+pub cameo::providers::RedirectPolicy::Any
+pub cameo::providers::RedirectPolicy::None
+pub cameo::providers::RedirectPolicy::SameOrigin
+impl core::clone::Clone for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::clone(&self) -> cameo::RedirectPolicy
+impl core::cmp::Eq for cameo::RedirectPolicy
+impl core::cmp::PartialEq for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::eq(&self, &cameo::RedirectPolicy) -> bool
+impl core::default::Default for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::default() -> cameo::RedirectPolicy
+impl core::fmt::Debug for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for cameo::RedirectPolicy
+impl core::marker::StructuralPartialEq for cameo::RedirectPolicy
+impl core::marker::Freeze for cameo::RedirectPolicy
+impl core::marker::Send for cameo::RedirectPolicy
+impl core::marker::Sync for cameo::RedirectPolicy
+impl core::marker::Unpin for cameo::RedirectPolicy
+impl core::marker::UnsafeUnpin for cameo::RedirectPolicy
+impl core::panic::unwind_safe::RefUnwindSafe for cameo::RedirectPolicy
+impl core::panic::unwind_safe::UnwindSafe for cameo::RedirectPolicy
+impl<Q, K> equivalent::Equivalent<K> for cameo::RedirectPolicy where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
+pub fn cameo::RedirectPolicy::equivalent(&self, &K) -> bool
+impl<Q, K> hashbrown::Equivalent<K> for cameo::RedirectPolicy where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
+pub fn cameo::RedirectPolicy::equivalent(&self, &K) -> bool
+impl<T, U> core::convert::Into<U> for cameo::RedirectPolicy where U: core::convert::From<T>
+pub fn cameo::RedirectPolicy::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for cameo::RedirectPolicy where U: core::convert::Into<T>
+pub type cameo::RedirectPolicy::Error = core::convert::Infallible
+pub fn cameo::RedirectPolicy::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for cameo::RedirectPolicy where U: core::convert::TryFrom<T>
+pub type cameo::RedirectPolicy::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn cameo::RedirectPolicy::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for cameo::RedirectPolicy where T: core::clone::Clone
+pub type cameo::RedirectPolicy::Owned = T
+pub fn cameo::RedirectPolicy::clone_into(&self, &mut T)
+pub fn cameo::RedirectPolicy::to_owned(&self) -> T
+impl<T> core::any::Any for cameo::RedirectPolicy where T: 'static + ?core::marker::Sized
+pub fn cameo::RedirectPolicy::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for cameo::RedirectPolicy where T: ?core::marker::Sized
+pub fn cameo::RedirectPolicy::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for cameo::RedirectPolicy where T: ?core::marker::Sized
+pub fn cameo::RedirectPolicy::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for cameo::RedirectPolicy where T: core::clone::Clone
+pub unsafe fn cameo::RedirectPolicy::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::from(T) -> T
+impl<T> tower_http::follow_redirect::policy::PolicyExt for cameo::RedirectPolicy where T: ?core::marker::Sized
+pub fn cameo::RedirectPolicy::and<P, B, E>(self, P) -> tower_http::follow_redirect::policy::and::And<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+pub fn cameo::RedirectPolicy::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+impl<T> tracing::instrument::Instrument for cameo::RedirectPolicy
+impl<T> tracing::instrument::WithSubscriber for cameo::RedirectPolicy
 #[non_exhaustive] pub struct cameo::providers::RetryPolicy
 pub cameo::providers::RetryPolicy::base_delay: core::time::Duration
 pub cameo::providers::RetryPolicy::max_delay: core::time::Duration
@@ -8061,6 +8120,59 @@ pub fn cameo::RateLimit::and<P, B, E>(self, P) -> tower_http::follow_redirect::p
 pub fn cameo::RateLimit::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
 impl<T> tracing::instrument::Instrument for cameo::RateLimit
 impl<T> tracing::instrument::WithSubscriber for cameo::RateLimit
+#[non_exhaustive] pub enum cameo::RedirectPolicy
+pub cameo::RedirectPolicy::Any
+pub cameo::RedirectPolicy::None
+pub cameo::RedirectPolicy::SameOrigin
+impl core::clone::Clone for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::clone(&self) -> cameo::RedirectPolicy
+impl core::cmp::Eq for cameo::RedirectPolicy
+impl core::cmp::PartialEq for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::eq(&self, &cameo::RedirectPolicy) -> bool
+impl core::default::Default for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::default() -> cameo::RedirectPolicy
+impl core::fmt::Debug for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for cameo::RedirectPolicy
+impl core::marker::StructuralPartialEq for cameo::RedirectPolicy
+impl core::marker::Freeze for cameo::RedirectPolicy
+impl core::marker::Send for cameo::RedirectPolicy
+impl core::marker::Sync for cameo::RedirectPolicy
+impl core::marker::Unpin for cameo::RedirectPolicy
+impl core::marker::UnsafeUnpin for cameo::RedirectPolicy
+impl core::panic::unwind_safe::RefUnwindSafe for cameo::RedirectPolicy
+impl core::panic::unwind_safe::UnwindSafe for cameo::RedirectPolicy
+impl<Q, K> equivalent::Equivalent<K> for cameo::RedirectPolicy where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
+pub fn cameo::RedirectPolicy::equivalent(&self, &K) -> bool
+impl<Q, K> hashbrown::Equivalent<K> for cameo::RedirectPolicy where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
+pub fn cameo::RedirectPolicy::equivalent(&self, &K) -> bool
+impl<T, U> core::convert::Into<U> for cameo::RedirectPolicy where U: core::convert::From<T>
+pub fn cameo::RedirectPolicy::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for cameo::RedirectPolicy where U: core::convert::Into<T>
+pub type cameo::RedirectPolicy::Error = core::convert::Infallible
+pub fn cameo::RedirectPolicy::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for cameo::RedirectPolicy where U: core::convert::TryFrom<T>
+pub type cameo::RedirectPolicy::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn cameo::RedirectPolicy::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for cameo::RedirectPolicy where T: core::clone::Clone
+pub type cameo::RedirectPolicy::Owned = T
+pub fn cameo::RedirectPolicy::clone_into(&self, &mut T)
+pub fn cameo::RedirectPolicy::to_owned(&self) -> T
+impl<T> core::any::Any for cameo::RedirectPolicy where T: 'static + ?core::marker::Sized
+pub fn cameo::RedirectPolicy::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for cameo::RedirectPolicy where T: ?core::marker::Sized
+pub fn cameo::RedirectPolicy::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for cameo::RedirectPolicy where T: ?core::marker::Sized
+pub fn cameo::RedirectPolicy::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for cameo::RedirectPolicy where T: core::clone::Clone
+pub unsafe fn cameo::RedirectPolicy::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for cameo::RedirectPolicy
+pub fn cameo::RedirectPolicy::from(T) -> T
+impl<T> tower_http::follow_redirect::policy::PolicyExt for cameo::RedirectPolicy where T: ?core::marker::Sized
+pub fn cameo::RedirectPolicy::and<P, B, E>(self, P) -> tower_http::follow_redirect::policy::and::And<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+pub fn cameo::RedirectPolicy::or<P, B, E>(self, P) -> tower_http::follow_redirect::policy::or::Or<T, P> where T: tower_http::follow_redirect::policy::Policy<B, E>, P: tower_http::follow_redirect::policy::Policy<B, E>
+impl<T> tracing::instrument::Instrument for cameo::RedirectPolicy
+impl<T> tracing::instrument::WithSubscriber for cameo::RedirectPolicy
 #[non_exhaustive] pub enum cameo::SeriesStatus
 pub cameo::SeriesStatus::Cancelled
 pub cameo::SeriesStatus::Ended
@@ -8732,6 +8844,7 @@ pub cameo::AniListConfig::base_url: alloc::string::String
 pub cameo::AniListConfig::connect_timeout: core::option::Option<core::time::Duration>
 pub cameo::AniListConfig::per_page: u32
 pub cameo::AniListConfig::rate_limit: cameo::RateLimit
+pub cameo::AniListConfig::redirect_policy: cameo::RedirectPolicy
 pub cameo::AniListConfig::request_timeout: core::option::Option<core::time::Duration>
 pub cameo::AniListConfig::retry: cameo::RetryPolicy
 impl cameo::AniListConfig
@@ -8741,6 +8854,7 @@ pub fn cameo::AniListConfig::with_base_url(self, impl core::convert::Into<alloc:
 pub fn cameo::AniListConfig::with_connect_timeout(self, core::time::Duration) -> Self
 pub fn cameo::AniListConfig::with_per_page(self, u32) -> Self
 pub fn cameo::AniListConfig::with_rate_limit(self, cameo::RateLimit) -> Self
+pub fn cameo::AniListConfig::with_redirect_policy(self, cameo::RedirectPolicy) -> Self
 pub fn cameo::AniListConfig::with_request_timeout(self, core::time::Duration) -> Self
 pub fn cameo::AniListConfig::with_retry(self, cameo::RetryPolicy) -> Self
 impl core::clone::Clone for cameo::AniListConfig
@@ -10118,6 +10232,7 @@ pub cameo::TmdbConfig::connect_timeout: core::option::Option<core::time::Duratio
 pub cameo::TmdbConfig::include_adult: core::option::Option<bool>
 pub cameo::TmdbConfig::language: core::option::Option<alloc::string::String>
 pub cameo::TmdbConfig::rate_limit: cameo::RateLimit
+pub cameo::TmdbConfig::redirect_policy: cameo::RedirectPolicy
 pub cameo::TmdbConfig::region: core::option::Option<alloc::string::String>
 pub cameo::TmdbConfig::request_timeout: core::option::Option<core::time::Duration>
 pub cameo::TmdbConfig::retry: cameo::RetryPolicy
@@ -10131,6 +10246,7 @@ pub fn cameo::TmdbConfig::with_connect_timeout(self, core::time::Duration) -> Se
 pub fn cameo::TmdbConfig::with_include_adult(self, bool) -> Self
 pub fn cameo::TmdbConfig::with_language(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::TmdbConfig::with_rate_limit(self, cameo::RateLimit) -> Self
+pub fn cameo::TmdbConfig::with_redirect_policy(self, cameo::RedirectPolicy) -> Self
 pub fn cameo::TmdbConfig::with_region(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::TmdbConfig::with_request_timeout(self, core::time::Duration) -> Self
 pub fn cameo::TmdbConfig::with_retry(self, cameo::RetryPolicy) -> Self
@@ -10304,6 +10420,7 @@ pub cameo::TvdbConfig::connect_timeout: core::option::Option<core::time::Duratio
 pub cameo::TvdbConfig::language: alloc::string::String
 pub cameo::TvdbConfig::pin: core::option::Option<alloc::string::String>
 pub cameo::TvdbConfig::rate_limit: cameo::RateLimit
+pub cameo::TvdbConfig::redirect_policy: cameo::RedirectPolicy
 pub cameo::TvdbConfig::request_timeout: core::option::Option<core::time::Duration>
 pub cameo::TvdbConfig::retry: cameo::RetryPolicy
 impl cameo::TvdbConfig
@@ -10313,6 +10430,7 @@ pub fn cameo::TvdbConfig::with_connect_timeout(self, core::time::Duration) -> Se
 pub fn cameo::TvdbConfig::with_language(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::TvdbConfig::with_pin(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn cameo::TvdbConfig::with_rate_limit(self, cameo::RateLimit) -> Self
+pub fn cameo::TvdbConfig::with_redirect_policy(self, cameo::RedirectPolicy) -> Self
 pub fn cameo::TvdbConfig::with_request_timeout(self, core::time::Duration) -> Self
 pub fn cameo::TvdbConfig::with_retry(self, cameo::RetryPolicy) -> Self
 impl core::clone::Clone for cameo::TvdbConfig

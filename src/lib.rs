@@ -129,6 +129,8 @@ pub use providers::anilist::error::{AniListErrorLocation, AniListGqlError};
 #[cfg(feature = "anilist")]
 pub use providers::anilist::{AniListClient, AniListConfig, AniListError};
 #[cfg(any(feature = "tmdb", feature = "anilist", feature = "tvdb"))]
+pub use providers::http::RedirectPolicy;
+#[cfg(any(feature = "tmdb", feature = "anilist", feature = "tvdb"))]
 pub use providers::rate_limit::RateLimit;
 #[cfg(any(feature = "tmdb", feature = "anilist", feature = "tvdb"))]
 pub use providers::retry::RetryPolicy;

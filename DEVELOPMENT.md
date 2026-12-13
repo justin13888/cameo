@@ -64,7 +64,7 @@ User call → CameoClient (src/unified/facade/)
 | `src/generated/` | Vendored spargen output (`tmdb.rs`, runtime support code embedded), committed; regenerate with `cargo xtask codegen`, do not edit directly |
 | `src/core/` | `ProviderError`, `TransportError`, `DecodeError`, `TimeWindow`, `Page`, `PageToken`, `into_stream` |
 | `src/cache/` | `CacheBackend` trait and `CacheError` (`backend.rs`), `CacheKey` and `MediaType` (`key.rs`), `SqliteCache` (`sqlite.rs`, `sqlite/`), `CacheTtlConfig` |
-| `src/providers/http.rs` | Shared HTTP client construction (timeouts, `User-Agent`) for the built-in providers |
+| `src/providers/http.rs` | Shared HTTP client construction (timeouts, `User-Agent`, redirect policy `RedirectPolicy`) for the built-in providers |
 | `src/providers/rate_limit.rs` | Per-provider request-rate limiting (`RateLimit`) |
 | `src/providers/retry.rs` | Retry policy for transient provider failures (`RetryPolicy`) |
 | `src/providers/tmdb/` | `TmdbClient` (`client/`, one module per endpoint family), `TmdbConfig`, `ImageUrl`, discover builders (`builders/`), `TmdbError` (`error.rs`), conversions to unified types (`convert/`), capability-trait impls (`provider.rs`) |

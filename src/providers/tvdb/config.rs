@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::providers::{rate_limit::RateLimit, retry::RetryPolicy};
+use crate::providers::{http::RedirectPolicy, rate_limit::RateLimit, retry::RetryPolicy};
 
 /// The TheTVDB v4 API root.
 const DEFAULT_BASE_URL: &str = "https://api4.thetvdb.com/v4";
@@ -60,6 +60,10 @@ pub struct TvdbConfig {
     /// Timeout for a complete request (connect through full response body).
     /// Defaults to 30s when `None`.
     pub request_timeout: Option<Duration>,
+    /// Which HTTP redirects the client follows. Defaults to
+    /// [`RedirectPolicy::SameOrigin`], so a redirect away from the base URL's
+    /// origin is not followed.
+    pub redirect_policy: RedirectPolicy,
 }
 
 impl std::fmt::Debug for TvdbConfig {
@@ -74,6 +78,7 @@ impl std::fmt::Debug for TvdbConfig {
             retry,
             connect_timeout,
             request_timeout,
+            redirect_policy,
         } = self;
         f.debug_struct("TvdbConfig")
             .field("api_key", &Redacted)
@@ -84,6 +89,7 @@ impl std::fmt::Debug for TvdbConfig {
             .field("retry", retry)
             .field("connect_timeout", connect_timeout)
             .field("request_timeout", request_timeout)
+            .field("redirect_policy", redirect_policy)
             .finish()
     }
 }
@@ -100,6 +106,7 @@ impl TvdbConfig {
             retry: RetryPolicy::default(),
             connect_timeout: None,
             request_timeout: None,
+            redirect_policy: RedirectPolicy::SameOrigin,
         }
     }
 
@@ -146,6 +153,13 @@ impl TvdbConfig {
         self
     }
 
+    /// Set which HTTP redirects the client follows (default:
+    /// [`RedirectPolicy::SameOrigin`]).
+    pub fn with_redirect_policy(mut self, policy: RedirectPolicy) -> Self {
+        self.redirect_policy = policy;
+        self
+    }
+
     /// Check every field the client depends on, returning the first problem.
     pub(crate) fn validate(&self) -> Result<(), String> {
         if self.api_key.trim().is_empty() {
@@ -185,6 +199,7 @@ mod tests {
         assert_eq!(cfg.base_url, "https://api4.thetvdb.com/v4");
         assert_eq!(cfg.language, "eng");
         assert_eq!(cfg.pin, None);
+        assert_eq!(cfg.redirect_policy, RedirectPolicy::SameOrigin);
         assert_eq!(cfg.validate(), Ok(()));
     }
 
@@ -225,7 +240,8 @@ mod tests {
             .with_rate_limit(RateLimit::Unlimited)
             .with_retry(RetryPolicy::disabled())
             .with_connect_timeout(Duration::from_secs(1))
-            .with_request_timeout(Duration::from_secs(2));
+            .with_request_timeout(Duration::from_secs(2))
+            .with_redirect_policy(RedirectPolicy::None);
         assert_eq!(cfg.pin.as_deref(), Some("1234"));
         assert_eq!(cfg.base_url, "http://localhost:1");
         assert_eq!(cfg.language, "jpn");
@@ -233,6 +249,7 @@ mod tests {
         assert_eq!(cfg.retry, RetryPolicy::disabled());
         assert_eq!(cfg.connect_timeout, Some(Duration::from_secs(1)));
         assert_eq!(cfg.request_timeout, Some(Duration::from_secs(2)));
+        assert_eq!(cfg.redirect_policy, RedirectPolicy::None);
         assert_eq!(cfg.validate(), Ok(()));
     }
 }

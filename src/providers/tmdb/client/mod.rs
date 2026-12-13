@@ -144,6 +144,7 @@ impl TmdbClient {
         let http_client = crate::providers::http::build_client(
             config.connect_timeout,
             config.request_timeout,
+            config.redirect_policy,
             reqwest::header::HeaderMap::new(),
         )
         .map_err(TmdbError::from_reqwest)?;

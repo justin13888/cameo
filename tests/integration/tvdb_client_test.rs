@@ -757,3 +757,31 @@ async fn episodes_use_the_configured_language() {
     assert!(page.results.is_empty());
     assert!(!page.has_next);
 }
+
+/// By default a `302` to another origin is not followed, so not even the
+/// login, which carries the API key in its body, leaves the configured host.
+#[tokio::test]
+async fn default_redirect_policy_stays_on_the_base_url_origin() {
+    // Addressed as `localhost`, a different host from the `127.0.0.1` mock.
+    let other = MockServer::start().await;
+    Mock::given(wiremock::matchers::any())
+        .respond_with(ResponseTemplate::new(200))
+        .expect(0)
+        .mount(&other)
+        .await;
+    let other_url = other.uri().replace("127.0.0.1", "localhost");
+    let server = MockServer::start().await;
+    Mock::given(wiremock::matchers::any())
+        .respond_with(
+            ResponseTemplate::new(302).insert_header("Location", format!("{other_url}/landing")),
+        )
+        .mount(&server)
+        .await;
+    let client = TvdbClient::new(config(&server)).unwrap();
+
+    let err = client.login().await.unwrap_err();
+    assert!(
+        matches!(err, TvdbError::Status { status: 302, .. }),
+        "{err:?}"
+    );
+}

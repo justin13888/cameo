@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::providers::{rate_limit::RateLimit, retry::RetryPolicy};
+use crate::providers::{http::RedirectPolicy, rate_limit::RateLimit, retry::RetryPolicy};
 
 /// Default TMDB API base URL.
 pub(crate) const TMDB_BASE_URL: &str = "https://api.themoviedb.org";
@@ -96,6 +96,10 @@ pub struct TmdbConfig {
     /// Timeout for a complete request (connect through full response body).
     /// Defaults to 30s when `None`.
     pub request_timeout: Option<Duration>,
+    /// Which HTTP redirects the client follows. Defaults to
+    /// [`RedirectPolicy::SameOrigin`], so a redirect away from the base URL's
+    /// origin is not followed.
+    pub redirect_policy: RedirectPolicy,
 }
 
 impl std::fmt::Debug for TmdbConfig {
@@ -111,6 +115,7 @@ impl std::fmt::Debug for TmdbConfig {
             retry,
             connect_timeout,
             request_timeout,
+            redirect_policy,
         } = self;
         f.debug_struct("TmdbConfig")
             .field("auth", auth)
@@ -122,6 +127,7 @@ impl std::fmt::Debug for TmdbConfig {
             .field("retry", retry)
             .field("connect_timeout", connect_timeout)
             .field("request_timeout", request_timeout)
+            .field("redirect_policy", redirect_policy)
             .finish()
     }
 }
@@ -149,6 +155,7 @@ impl TmdbConfig {
             retry: RetryPolicy::default(),
             connect_timeout: None,
             request_timeout: None,
+            redirect_policy: RedirectPolicy::SameOrigin,
         }
     }
 
@@ -211,6 +218,13 @@ impl TmdbConfig {
     /// Override the total request timeout (default: 30s).
     pub fn with_request_timeout(mut self, timeout: Duration) -> Self {
         self.request_timeout = Some(timeout);
+        self
+    }
+
+    /// Set which HTTP redirects the client follows (default:
+    /// [`RedirectPolicy::SameOrigin`]).
+    pub fn with_redirect_policy(mut self, policy: RedirectPolicy) -> Self {
+        self.redirect_policy = policy;
         self
     }
 
@@ -316,6 +330,16 @@ mod tests {
             TmdbConfig::new_with_base_url("t", "http://localhost:2").base_url,
             "http://localhost:2"
         );
+    }
+
+    #[test]
+    fn redirect_policy_defaults_to_same_origin_and_can_be_overridden() {
+        assert_eq!(
+            TmdbConfig::new("t").redirect_policy,
+            RedirectPolicy::SameOrigin
+        );
+        let cfg = TmdbConfig::new_v3("k").with_redirect_policy(RedirectPolicy::None);
+        assert_eq!(cfg.redirect_policy, RedirectPolicy::None);
     }
 
     #[test]
