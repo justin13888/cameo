@@ -159,7 +159,7 @@ Publishing authenticates via [crates.io Trusted Publishing](https://crates.io/do
 
 ### Prerequisites (one-time repo setup)
 
-- **Actions PR write permission** — under *Settings → Actions → General*, set "Workflow permissions" to "Read and write permissions" and enable "Allow GitHub Actions to create and approve pull requests".
+- **Release app** — a GitHub App installed on this repository only, with Contents and Pull requests write, opens the Release PR so that CI runs on it. Its client ID is the `RELEASE_APP_CLIENT_ID` variable and its private key the `RELEASE_APP_PRIVATE_KEY` secret.
 - **Trusted Publisher** — Trusted Publishing can only be configured *after* a crate exists on crates.io, so the **first** release must be bootstrapped with a token:
   1. Create a crates.io API token and add it as the repo secret `CARGO_REGISTRY_TOKEN`.
   2. Let `release-plz` publish the first version (`v0.1.0`).
