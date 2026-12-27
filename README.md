@@ -6,6 +6,7 @@
 [![Docs.rs](https://docs.rs/cameo/badge.svg)](https://docs.rs/cameo)
 [![CI](https://github.com/justin13888/cameo/actions/workflows/ci.yml/badge.svg)](https://github.com/justin13888/cameo/actions)
 [![License](https://img.shields.io/crates/l/cameo.svg)](LICENSE-MIT)
+[![HAI Scale: A1 — Mostly automated](https://haiscale.amolven.com/badge/A1.svg)](https://haiscale.amolven.com/A1/)
 
 ## Overview
 
